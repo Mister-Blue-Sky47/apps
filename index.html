@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>maKI App-Hub – IT-Quiz, TheCalculator 2.0 & VolleyPad</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent-quiz: #38bdf8;
+      --accent-calc: #34d399;
+      --accent-volley: #fb923c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+      line-height: 1.5;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 2.5rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-quiz);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 0.5rem; }
+    header p { color: var(--muted); max-width: 640px; margin: 0 auto; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover { transform: translateY(-4px); border-color: #64748b; }
+    .card.highlight { box-shadow: 0 0 0 2px #38bdf8; }
+    .app-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 1.2rem; margin-bottom: 1rem;
+    }
+    .quiz-icon { background: rgba(56, 189, 248, 0.2); color: var(--accent-quiz); }
+    .calc-icon { background: rgba(52, 211, 153, 0.2); color: var(--accent-calc); }
+    .volley-icon { background: rgba(251, 146, 60, 0.2); color: var(--accent-volley); }
+    h2 { font-size: 1.35rem; margin-bottom: 0.4rem; }
+    .desc { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.2rem; }
+    .features { list-style: none; margin-bottom: 1.5rem; font-size: 0.9rem; color: #cbd5e1; }
+    .features li { margin-bottom: 0.35rem; padding-left: 1.2rem; position: relative; }
+    .features li::before { content: "•"; position: absolute; left: 0; color: var(--accent-quiz); }
+    .actions { display: flex; flex-direction: column; gap: 0.65rem; }
+    .btn {
+      display: block; text-align: center; text-decoration: none;
+      padding: 0.75rem 1rem; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
+      transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-web { background: #f8fafc; color: #0f172a; }
+    .btn-ios { background: rgba(255, 255, 255, 0.08); color: #f8fafc; border: 1px solid var(--border); }
+    footer {
+      text-align: center; margin-top: 3rem; color: var(--muted); font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">maKI-Edition • iOS TestFlight &amp; Web-Apps</span>
+      <h1>Drei Apps. Alle Plattformen.</h1>
+      <p>Wähle deine Plattform: Auf iPhone &amp; iPad direkt per Apple TestFlight testen oder auf Android, Windows, Linux &amp; macOS sofort ohne Installation im Browser starten.</p>
+    </header>
+
+    <main class="grid">
+      <!-- App 1: IT-Quiz -->
+      <article class="card" id="card-it-quiz">
+        <div>
+          <div class="app-icon quiz-icon">IQ</div>
+          <h2>IT-Quiz</h2>
+          <p class="desc">Prüfungstraining für Fachinformatiker &amp; IT-Umschulung mit 1.842 Fragen aus allen Lernfeldern.</p>
+          <ul class="features">
+            <li>Kategorie-Filter &amp; Zufallsmodus</li>
+            <li>Sofortige Auswertung &amp; Lernstand</li>
+            <li>100 % browserbasiert (Android/PC) &amp; iOS</li>
+          </ul>
+        </div>
+        <div class="actions">
+          <a class="btn btn-web" href="./it-quiz/">Im Browser starten (Android / PC)</a>
+          <a class="btn btn-ios" id="tf-itquiz" href="https://testflight.apple.com/join/8M782ZFA" target="_blank" rel="noopener">iOS Beta via TestFlight öffnen</a>
+        </div>
+      </article>
+
+      <!-- App 2: TheCalculator 2.0 -->
+      <article class="card" id="card-calculator">
+        <div>
+          <div class="app-icon calc-icon">2.0</div>
+          <h2>TheCalculator 2.0</h2>
+          <p class="desc">Der Kombi-Rechner für Schule, Studium &amp; IT-Alltag: Wissenschaft, Subnetz- &amp; Hash-Tools.</p>
+          <ul class="features">
+            <li>IPv4-Subnetzrechner (CIDR, Netz-/Broadcast)</li>
+            <li>Base64-Encoder &amp; SHA-256 Hash-Generator</li>
+            <li>Wissenschaftlicher Rechner &amp; Einheiten</li>
+          </ul>
+        </div>
+        <div class="actions">
+          <a class="btn btn-web" href="./calculator/">Im Browser starten (Android / PC)</a>
+          <a class="btn btn-ios" href="https://testflight.apple.com/join/XC25NqBF" target="_blank" rel="noopener">iOS Beta via TestFlight (XC25NqBF)</a>
+        </div>
+      </article>
+
+      <!-- App 3: VolleyPad -->
+      <article class="card" id="card-volleypad">
+        <div>
+          <div class="app-icon volley-icon">VP</div>
+          <h2>VolleyPad</h2>
+          <p class="desc">Digitales Spielstand- &amp; Turnier-Board für Volleyball-Training, Punktspiele und Freizeit-Turniere.</p>
+          <ul class="features">
+            <li>Satz- &amp; Punktezähler inkl. Auszeiten</li>
+            <li>Automatischer Seitenwechsel &amp; Tie-Break</li>
+            <li>Lokale Speicherung direkt auf dem Gerät</li>
+          </ul>
+        </div>
+        <div class="actions">
+          <a class="btn btn-web" href="./volleypad/">Im Browser starten (Android / PC)</a>
+          <a class="btn btn-ios" href="https://testflight.apple.com/join/Mtn4rh8C" target="_blank" rel="noopener">iOS Beta via TestFlight (Mtn4rh8C)</a>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      Entwickelt von Steffen Beier (maKI) • Gehostet über GitHub Pages
+    </footer>
+  </div>
+
+  <script>
+    // Optionales QR-Code-Highlighting via ?app=it-quiz | calculator | volleypad
+    const params = new URLSearchParams(window.location.search);
+    const app = params.get("app");
+    if (app) {
+      const target = document.getElementById("card-" + app);
+      if (target) {
+        target.classList.add("highlight");
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  </script>
+</body>
+</html>

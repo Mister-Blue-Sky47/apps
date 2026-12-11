@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TheCalculator 2.0 – Web-Edition</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #34d399; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); padding: 1.5rem 1rem 3rem; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .back { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .tab { padding: 0.6rem 1rem; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; font-weight: 600; }
+    .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
+    .hidden { display: none; }
+    input, textarea { width: 100%; padding: 0.75rem; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 1rem; margin: 0.4rem 0 1rem; font-family: monospace; }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+    .calc-grid button { padding: 1rem; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 1.1rem; cursor: pointer; }
+    .calc-grid button.op { color: var(--accent); font-weight: 700; }
+    .kv { display: grid; grid-template-columns: 180px 1fr; gap: 0.5rem; font-family: monospace; margin-top: 0.75rem; }
+    .kv div:nth-child(odd) { color: var(--muted); }
+    button.action { padding: 0.7rem 1.2rem; border-radius: 10px; border: none; background: var(--accent); color: #0f172a; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back" href="../">← Zurück zum App-Hub</a>
+      <strong>TheCalculator 2.0 (Web)</strong>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('std', this)">Taschenrechner</button>
+      <button class="tab" onclick="showTab('subnet', this)">IPv4-Subnetzrechner</button>
+      <button class="tab" onclick="showTab('crypto', this)">Base64 &amp; SHA-256</button>
+    </div>
+
+    <!-- Standard / Wissenschaftlich -->
+    <div class="panel" id="tab-std">
+      <input id="expr" type="text" placeholder="z.B. (128 * 4) + Math.sqrt(144)" />
+      <div class="calc-grid">
+        <button onclick="addTok('7')">7</button><button onclick="addTok('8')">8</button><button onclick="addTok('9')">9</button><button class="op" onclick="addTok('/')">÷</button>
+        <button onclick="addTok('4')">4</button><button onclick="addTok('5')">5</button><button onclick="addTok('6')">6</button><button class="op" onclick="addTok('*')">×</button>
+        <button onclick="addTok('1')">1</button><button onclick="addTok('2')">2</button><button onclick="addTok('3')">3</button><button class="op" onclick="addTok('-')">−</button>
+        <button onclick="addTok('0')">0</button><button onclick="addTok('.')">.</button><button class="op" onclick="clearExpr()">C</button><button class="op" onclick="addTok('+')">+</button>
+        <button class="op" onclick="addTok('**')">xʸ</button><button class="op" onclick="addTok('Math.sqrt(')">√</button><button class="op" onclick="addTok(')')">)</button><button class="action" onclick="evalExpr()">=</button>
+      </div>
+    </div>
+
+    <!-- IPv4 Subnetz -->
+    <div class="panel hidden" id="tab-subnet">
+      <label>IPv4-Adresse / CIDR (z. B. 192.168.10.42/26)</label>
+      <input id="cidrInput" type="text" value="192.168.10.42/26" />
+      <button class="action" onclick="calcSubnet()">Subnetz berechnen</button>
+      <div class="kv" id="subnetOut"></div>
+    </div>
+
+    <!-- Base64 & SHA-256 -->
+    <div class="panel hidden" id="tab-crypto">
+      <label>Eingabetext</label>
+      <textarea id="cryptoIn" rows="3" placeholder="Text eingeben...">maKI-GmbH Dresden</textarea>
+      <button class="action" onclick="runCrypto()">Codieren &amp; Hashen</button>
+      <div class="kv" id="cryptoOut"></div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden"));
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.remove("hidden");
+      btn.classList.add("active");
+    }
+    function addTok(t) { document.getElementById("expr").value += t; }
+    function clearExpr() { document.getElementById("expr").value = ""; }
+    function evalExpr() {
+      const el = document.getElementById("expr");
+      try {
+        if (!/^[0-9+\-*/().\sMathsqrtpowPI]+$/.test(el.value)) throw new Error("Ungültig");
+        el.value = String(Function('"use strict";return (' + el.value + ')')());
+      } catch { el.value = "Fehler"; }
+    }
+
+    function intToIp(n) { return [(n>>>24)&255, (n>>>16)&255, (n>>>8)&255, n&255].join("."); }
+    function calcSubnet() {
+      const val = document.getElementById("cidrInput").value.trim();
+      const [ipStr, prefixStr] = val.split("/");
+      const prefix = parseInt(prefixStr, 10);
+      const parts = ipStr.split(".").map(Number);
+      if (parts.length !== 4 || parts.some(p => isNaN(p) || p < 0 || p > 255) || isNaN(prefix) || prefix < 0 || prefix > 32) {
+        document.getElementById("subnetOut").innerHTML = "<div>Fehler</div><div>Bitte gültiges IPv4/CIDR-Format eingeben.</div>";
+        return;
+      }
+      const ip = ((parts[0]<<24) | (parts[1]<<16) | (parts[2]<<8) | parts[3]) >>> 0;
+      const mask = prefix === 0 ? 0 : (0xFFFFFFFF << (32 - prefix)) >>> 0;
+      const net = (ip & mask) >>> 0;
+      const bcast = (net | (~mask >>> 0)) >>> 0;
+      const hosts = prefix >= 31 ? (prefix === 32 ? 1 : 2) : Math.pow(2, 32 - prefix) - 2;
+      document.getElementById("subnetOut").innerHTML = `
+        <div>Subnetzmaske:</div><div>${intToIp(mask)} (/${prefix})</div>
+        <div>Netzwerkadresse:</div><div>${intToIp(net)}</div>
+        <div>Erster Host:</div><div>${prefix >= 31 ? intToIp(net) : intToIp(net + 1)}</div>
+        <div>Letzter Host:</div><div>${prefix >= 31 ? intToIp(bcast) : intToIp(bcast - 1)}</div>
+        <div>Broadcast:</div><div>${intToIp(bcast)}</div>
+        <div>Nutzbare Hosts:</div><div>${hosts}</div>
+      `;
+    }
+
+    async function runCrypto() {
+      const txt = document.getElementById("cryptoIn").value;
+      const b64 = btoa(unescape(encodeURIComponent(txt)));
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+      const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+      document.getElementById("cryptoOut").innerHTML = `
+        <div>Base64:</div><div style="word-break:break-all">${b64}</div>
+        <div>SHA-256:</div><div style="word-break:break-all">${hex}</div>
+      `;
+    }
+    calcSubnet();
+    runCrypto();
+  </script>
+</body>
+</html>
