@@ -2,125 +2,3191 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TheCalculator 2.0 – Web-Edition</title>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #34d399; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); padding: 1.5rem 1rem 3rem; }
-    .wrap { max-width: 820px; margin: 0 auto; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
-    .back { color: var(--accent); text-decoration: none; font-weight: 600; }
-    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
-    .tab { padding: 0.6rem 1rem; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; font-weight: 600; }
-    .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
-    .hidden { display: none; }
-    input, textarea { width: 100%; padding: 0.75rem; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 1rem; margin: 0.4rem 0 1rem; font-family: monospace; }
-    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
-    .calc-grid button { padding: 1rem; border-radius: 10px; border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 1.1rem; cursor: pointer; }
-    .calc-grid button.op { color: var(--accent); font-weight: 700; }
-    .kv { display: grid; grid-template-columns: 180px 1fr; gap: 0.5rem; font-family: monospace; margin-top: 0.75rem; }
+    :root {
+      --bg: #000000;
+      --card: #1c1c1e;
+      --card-2: #2c2c2e;
+      --display-bg: #111111;
+      --border: #3a3a3c;
+      --text: #f8fafc;
+      --muted: #9ca3af;
+      --accent: #ff9f0a;
+      --accent-2: #0a84ff;
+      --digit-bg: #1c1c1e;
+      --op-bg: #ff9f0a;
+      --op-text: #ffffff;
+      --sci-bg: #5e5ce6;
+      --green: #30d158;
+      --red: #ff453a;
+    }
+
+    body.theme-cyber {
+      --bg: #0d0221;
+      --card: #1a0b38;
+      --card-2: #281254;
+      --display-bg: #150730;
+      --border: #4c2889;
+      --text: #f5f3ff;
+      --muted: #c4b5fd;
+      --accent: #a855f7;
+      --accent-2: #38bdf8;
+      --digit-bg: #4c1d95;
+      --op-bg: #9333ea;
+      --op-text: #ffffff;
+      --sci-bg: #3730a3;
+    }
+
+    body.theme-apple {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --card-2: #e5e5ea;
+      --display-bg: #ffffff;
+      --border: #d1d1d6;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #ff9500;
+      --accent-2: #007aff;
+      --digit-bg: #e5e5ea;
+      --op-bg: #ff9500;
+      --op-text: #ffffff;
+      --sci-bg: #5856d6;
+    }
+
+    body.theme-matrix {
+      --bg: #000000;
+      --card: #041408;
+      --card-2: #082610;
+      --display-bg: #031207;
+      --border: #15803d;
+      --text: #4ade80;
+      --muted: #22c55e;
+      --accent: #22c55e;
+      --accent-2: #16a34a;
+      --digit-bg: #052e16;
+      --op-bg: #16a34a;
+      --op-text: #000000;
+      --sci-bg: #14532d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 0.75rem 0.65rem 3rem;
+      transition: background 0.2s, color 0.2s;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+
+    /* Topbar & Controls */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap;
+    }
+    .back { color: var(--accent); text-decoration: none; font-weight: 700; font-size: 0.9rem; }
+    .toolbar-actions { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+    .icon-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 0.45rem 0.7rem; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .icon-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+    /* Mode Selector Bar */
+    .mode-bar {
+      display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.5rem; margin-bottom: 0.65rem;
+      scrollbar-width: thin;
+    }
+    .mode-btn {
+      white-space: nowrap; padding: 0.5rem 0.8rem; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .mode-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+    /* Display */
+    .display-box {
+      background: var(--display-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.7rem 0.9rem; margin-bottom: 0.65rem;
+      text-align: right;
+    }
+    .display-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.7rem; margin-bottom: 0.25rem;
+    }
+    .sys-ready { color: var(--green); font-weight: 800; }
+    .formula-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.05rem;
+      color: var(--muted); min-height: 1.4rem; overflow-x: auto; white-space: nowrap;
+    }
+    .main-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 2.25rem;
+      font-weight: 800; line-height: 1.15; overflow-x: auto; white-space: nowrap;
+    }
+
+    /* Cards & Grids */
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1rem; margin-bottom: 0.75rem;
+    }
+    .sub-card {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.85rem; margin-bottom: 0.75rem;
+    }
+    .hidden { display: none !important; }
+    h3 { font-size: 0.95rem; margin-bottom: 0.6rem; color: var(--accent-2); }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.25rem; font-weight: 600; }
+
+    input, select, textarea {
+      width: 100%; padding: 0.6rem 0.7rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.92rem; margin-bottom: 0.6rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    input[type="range"] { padding: 0; margin: 0.4rem 0 0.8rem; accent-color: var(--accent-2); }
+    input[type="checkbox"] { width: auto; margin: 0; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; }
+    .flex-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+
+    button.btn {
+      padding: 0.6rem 0.95rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+    button.btn-primary { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+    button.btn-accent { background: var(--accent); color: #000; border-color: var(--accent); }
+    button.btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
+
+    /* Calculator Buttons */
+    .calc-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+    .calc-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; margin-bottom: 0.45rem; }
+    .calc-grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.35rem; margin-bottom: 0.45rem; }
+    .c-btn {
+      padding: 0.85rem 0.3rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--digit-bg); color: var(--text); font-size: 1.15rem; font-weight: 700; cursor: pointer;
+    }
+    .c-btn:active { transform: scale(0.97); opacity: 0.85; }
+    .c-btn.op { background: var(--op-bg); color: var(--op-text); border-color: var(--op-bg); }
+    .c-btn.mem { background: var(--card-2); font-size: 0.88rem; padding: 0.65rem 0.2rem; }
+    .c-btn.fn { background: #636366; color: #fff; }
+    .c-btn.red { background: var(--red); color: #fff; border-color: var(--red); }
+    .c-btn.sci { background: var(--sci-bg); color: #fff; font-size: 0.88rem; padding: 0.65rem 0.2rem; border-color: transparent; }
+    .c-btn.hex { background: #7c3aed; color: #fff; font-size: 0.9rem; padding: 0.6rem 0.2rem; }
+    .c-btn.bit { background: var(--accent-2); color: #fff; font-size: 0.8rem; padding: 0.55rem 0.2rem; }
+    .bottom-calc-row {
+      display: grid; grid-template-columns: 1fr 1fr 3fr; gap: 0.4rem; margin-top: 0.4rem;
+    }
+
+    /* Segmented Tabs inside Modules */
+    .seg-bar { display: flex; gap: 0.35rem; margin-bottom: 0.85rem; flex-wrap: wrap; }
+    .seg-btn {
+      flex: 1; min-width: 85px; padding: 0.48rem 0.5rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.76rem; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .seg-btn.active { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+
+    /* Key-Value Output */
+    .kv {
+      display: grid; grid-template-columns: minmax(130px, 190px) 1fr; gap: 0.45rem 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem;
+      margin-top: 0.6rem; align-items: baseline;
+    }
     .kv div:nth-child(odd) { color: var(--muted); }
-    button.action { padding: 0.7rem 1.2rem; border-radius: 10px; border: none; background: var(--accent); color: #0f172a; font-weight: 700; cursor: pointer; }
+    .kv div:nth-child(even) { font-weight: 700; word-break: break-word; }
+
+    .badge {
+      display: inline-block; padding: 0.2rem 0.55rem; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 800; font-family: monospace;
+    }
+    .badge-green { background: rgba(48, 209, 88, 0.18); color: var(--green); }
+    .badge-orange { background: rgba(255, 159, 10, 0.2); color: var(--accent); }
+    .badge-red { background: rgba(255, 69, 58, 0.2); color: var(--red); }
+    .badge-blue { background: rgba(10, 132, 255, 0.2); color: var(--accent-2); }
+
+    /* Resistor visual */
+    .resistor-preview {
+      display: flex; align-items: center; justify-content: center; margin: 0.75rem 0;
+    }
+    .resistor-wire { height: 4px; width: 32px; background: #8e8e93; }
+    .resistor-body {
+      height: 40px; width: 190px; background: #d6c39c; border-radius: 10px;
+      display: flex; align-items: center; justify-content: space-around; padding: 0 16px;
+      border: 1px solid #8c7a56;
+    }
+    .resistor-band { width: 10px; height: 38px; border-radius: 2px; }
+
+    /* Sokoban Board */
+    .soko-board {
+      display: inline-grid; gap: 2px; background: var(--bg); padding: 8px;
+      border-radius: 10px; border: 1px solid var(--border); margin: 0.5rem auto;
+    }
+    .soko-cell {
+      width: 34px; height: 34px; border-radius: 4px; display: flex;
+      align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 800;
+      background: var(--card-2);
+    }
+    .soko-wall { background: #636366; }
+    .soko-goal::after { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
+    .soko-box { background: #a16207; border: 2px solid #ca8a04; }
+    .soko-box-goal { background: #15803d; border: 2px solid #4ade80; }
+    .soko-player { background: var(--accent-2); color: #fff; }
+    .soko-player-goal { background: var(--green); color: #000; }
+
+    .dpad {
+      display: grid; grid-template-columns: repeat(3, 58px); gap: 6px;
+      justify-content: center; margin-top: 0.75rem;
+    }
+    .dpad button {
+      height: 52px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--accent-2); color: #fff; font-size: 1.3rem; font-weight: 800; cursor: pointer;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 100;
+    }
+    .modal-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      max-width: 560px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 1.1rem;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 0.8rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;
+    }
+
+    @media (max-width: 520px) {
+      .kv { grid-template-columns: 1fr; gap: 0.15rem; }
+      .kv div:nth-child(even) { margin-bottom: 0.45rem; }
+      .soko-cell { width: 29px; height: 29px; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <!-- Topbar -->
     <div class="topbar">
       <a class="back" href="../">← Zurück zum App-Hub</a>
-      <strong>TheCalculator 2.0 (Web)</strong>
-    </div>
-
-    <div class="tabs">
-      <button class="tab active" onclick="showTab('std', this)">Taschenrechner</button>
-      <button class="tab" onclick="showTab('subnet', this)">IPv4-Subnetzrechner</button>
-      <button class="tab" onclick="showTab('crypto', this)">Base64 &amp; SHA-256</button>
-    </div>
-
-    <!-- Standard / Wissenschaftlich -->
-    <div class="panel" id="tab-std">
-      <input id="expr" type="text" placeholder="z.B. (128 * 4) + Math.sqrt(144)" />
-      <div class="calc-grid">
-        <button onclick="addTok('7')">7</button><button onclick="addTok('8')">8</button><button onclick="addTok('9')">9</button><button class="op" onclick="addTok('/')">÷</button>
-        <button onclick="addTok('4')">4</button><button onclick="addTok('5')">5</button><button onclick="addTok('6')">6</button><button class="op" onclick="addTok('*')">×</button>
-        <button onclick="addTok('1')">1</button><button onclick="addTok('2')">2</button><button onclick="addTok('3')">3</button><button class="op" onclick="addTok('-')">−</button>
-        <button onclick="addTok('0')">0</button><button onclick="addTok('.')">.</button><button class="op" onclick="clearExpr()">C</button><button class="op" onclick="addTok('+')">+</button>
-        <button class="op" onclick="addTok('**')">xʸ</button><button class="op" onclick="addTok('Math.sqrt(')">√</button><button class="op" onclick="addTok(')')">)</button><button class="action" onclick="evalExpr()">=</button>
+      <div class="toolbar-actions">
+        <strong style="font-size:0.9rem;">TheCalculator 2.0 (Web)</strong>
+        <button class="icon-btn" onclick="openHistoryModal()">🕒 Verlauf (<span id="histCountBadge">0</span>)</button>
+        <button class="icon-btn" onclick="openSettingsModal()">⚙️ Settings</button>
       </div>
     </div>
 
-    <!-- IPv4 Subnetz -->
-    <div class="panel hidden" id="tab-subnet">
-      <label>IPv4-Adresse / CIDR (z. B. 192.168.10.42/26)</label>
-      <input id="cidrInput" type="text" value="192.168.10.42/26" />
-      <button class="action" onclick="calcSubnet()">Subnetz berechnen</button>
-      <div class="kv" id="subnetOut"></div>
+    <!-- Mode Navigation (12 Modi aus ContentView.swift) -->
+    <div class="mode-bar" id="modeBar">
+      <button class="mode-btn active" data-mode="basic" onclick="setMode('basic')">BASIC</button>
+      <button class="mode-btn" data-mode="scientific" onclick="setMode('scientific')">SCIENTIFIC</button>
+      <button class="mode-btn" data-mode="units" onclick="setMode('units')">EINHEITEN</button>
+      <button class="mode-btn" data-mode="subnet" onclick="setMode('subnet')">SUBNET (v4)</button>
+      <button class="mode-btn" data-mode="ipv6" onclick="setMode('ipv6')">IPv6</button>
+      <button class="mode-btn" data-mode="diag" onclick="setMode('diag')">DIAGNOSE</button>
+      <button class="mode-btn" data-mode="elektro" onclick="setMode('elektro')">ELEKTRO</button>
+      <button class="mode-btn" data-mode="hexBin" onclick="setMode('hexBin')">BASE/HEX</button>
+      <button class="mode-btn" data-mode="psu" onclick="setMode('psu')">NETZTEIL (PC)</button>
+      <button class="mode-btn" data-mode="itOverlays" onclick="setMode('itOverlays')">IT-OVERLAYS</button>
+      <button class="mode-btn" data-mode="rpnStats" onclick="setMode('rpnStats')">RPN &amp; STATS</button>
+      <button class="mode-btn" data-mode="sokoban" onclick="setMode('sokoban')">SOKOBAN</button>
     </div>
 
-    <!-- Base64 & SHA-256 -->
-    <div class="panel hidden" id="tab-crypto">
-      <label>Eingabetext</label>
-      <textarea id="cryptoIn" rows="3" placeholder="Text eingeben...">maKI-GmbH Dresden</textarea>
-      <button class="action" onclick="runCrypto()">Codieren &amp; Hashen</button>
-      <div class="kv" id="cryptoOut"></div>
+    <!-- Calculator Mode Controls (Math vs Tischrechner & DEG/RAD/GON) -->
+    <div id="calcSubControls" class="flex-row" style="margin-bottom: 0.55rem;">
+      <button class="icon-btn active" id="btnOrderOfOps" onclick="toggleOrderOfOps()">Math (Punkt vor Strich)</button>
+      <button class="icon-btn hidden" id="btnAngleMode" onclick="cycleAngleMode()">Winkel: DEG</button>
+    </div>
+
+    <!-- Shared Display for Basic, Scientific & Base/Hex -->
+    <div id="mainDisplayBox" class="display-box">
+      <div class="display-meta">
+        <span class="sys-ready">SYS: READY</span>
+        <span id="memIndicator" style="color:var(--accent); font-weight:800;"></span>
+        <span id="modeIndicator" style="color:var(--muted);">MODE: BASIC</span>
+      </div>
+      <div class="formula-line" id="formulaDisplay">&nbsp;</div>
+      <div class="main-display" id="displayValue">0</div>
+    </div>
+
+    <!-- ================= 1 & 2: BASIC & SCIENTIFIC ================= -->
+    <div id="panel-calc" class="panel">
+      <!-- Scientific Extra Rows -->
+      <div id="scientificRows" class="hidden">
+        <div class="calc-grid-5">
+          <button class="c-btn sci" onclick="applySciFunc('sin')">sin</button>
+          <button class="c-btn sci" onclick="applySciFunc('cos')">cos</button>
+          <button class="c-btn sci" onclick="applySciFunc('tan')">tan</button>
+          <button class="c-btn sci" onclick="applySciFunc('asin')">asin</button>
+          <button class="c-btn sci" onclick="applySciFunc('acos')">acos</button>
+        </div>
+        <div class="calc-grid-5">
+          <button class="c-btn sci" onclick="applySciFunc('atan')">atan</button>
+          <button class="c-btn sci" onclick="applySciFunc('square')">x²</button>
+          <button class="c-btn sci" onclick="appendSymbol('^')">xʸ</button>
+          <button class="c-btn sci" onclick="applySciFunc('sqrt')">√</button>
+          <button class="c-btn sci" onclick="applySciFunc('factorial')">n!</button>
+        </div>
+        <div class="calc-grid-5">
+          <button class="c-btn sci" onclick="applySciFunc('ln')">ln</button>
+          <button class="c-btn sci" onclick="applySciFunc('log10')">log</button>
+          <button class="c-btn sci" onclick="applySciFunc('log2')">log2</button>
+          <button class="c-btn sci" onclick="applySciFunc('exp')">exp</button>
+          <button class="c-btn sci" onclick="openConstantsModal()">CONST</button>
+        </div>
+        <div class="calc-grid-5">
+          <button class="c-btn sci" onclick="genRandomFloat()">rnd</button>
+          <button class="c-btn sci" id="diceBtnLabel" onclick="genDiceRoll()">🎲d6</button>
+          <button class="c-btn sci" onclick="genRandom100()">Rnd100</button>
+          <button class="c-btn sci" onclick="appendSymbol('mod')">mod</button>
+          <button class="c-btn sci" onclick="applyReciprocal()">1/x</button>
+        </div>
+      </div>
+
+      <!-- Hex Row & Bitwise/Crypto Section (only visible in BASE/HEX) -->
+      <div id="hexBinSection" class="hidden">
+        <div class="sub-card">
+          <h3>Bitweise Logik-Operationen</h3>
+          <div class="calc-grid-6" style="margin-bottom:0;">
+            <button class="c-btn bit" onclick="appendSymbol('&amp;')">AND</button>
+            <button class="c-btn bit" onclick="appendSymbol('|')">OR</button>
+            <button class="c-btn bit" onclick="appendSymbol('^')">XOR</button>
+            <button class="c-btn bit" onclick="applyBitwiseNot()">NOT</button>
+            <button class="c-btn bit" onclick="appendSymbol('&lt;&lt;')">&lt;&lt;</button>
+            <button class="c-btn bit" onclick="appendSymbol('&gt;&gt;')">&gt;&gt;</button>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <h3>Basen, ASCII &amp; Unicode (aus aktuellem Display-Wert)</h3>
+          <div class="kv" id="baseConvOut"></div>
+        </div>
+
+        <div class="sub-card">
+          <h3>Reverse: Zeichen → Code</h3>
+          <div class="flex-row">
+            <input id="reverseCharIn" type="text" maxlength="2" value="A" style="width:70px; text-align:center; font-size:1.2rem; margin-bottom:0;" oninput="updateReverseChar()" />
+            <div id="reverseCharOut" style="font-family:monospace; font-size:0.85rem;"></div>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <h3>Base64 &amp; Hash (SHA-256 / SHA-512 / MD5)</h3>
+          <textarea id="cryptoInput" rows="2" placeholder="Text oder Base64 eingeben..." oninput="updateCryptoHashes()">maKI-GmbH Dresden</textarea>
+          <div class="flex-row" style="margin-bottom:0.5rem;">
+            <button class="btn btn-primary" onclick="doBase64Encode()">Base64 Encode</button>
+            <button class="btn" onclick="doBase64Decode()">Base64 Decode</button>
+          </div>
+          <div id="cryptoErr" style="color:var(--red); font-size:0.78rem; margin-bottom:0.4rem;"></div>
+          <div class="kv" id="cryptoHashesOut"></div>
+        </div>
+
+        <div class="calc-grid-6">
+          <button class="c-btn hex" onclick="appendDigit('A')">A</button>
+          <button class="c-btn hex" onclick="appendDigit('B')">B</button>
+          <button class="c-btn hex" onclick="appendDigit('C')">C</button>
+          <button class="c-btn hex" onclick="appendDigit('D')">D</button>
+          <button class="c-btn hex" onclick="appendDigit('E')">E</button>
+          <button class="c-btn hex" onclick="appendDigit('F')">F</button>
+        </div>
+      </div>
+
+      <!-- Standard Keypad -->
+      <div class="calc-grid-4">
+        <button class="c-btn mem" onclick="memClear()">MC</button>
+        <button class="c-btn mem" onclick="memRecall()">MR</button>
+        <button class="c-btn mem" onclick="memAdd()">M+</button>
+        <button class="c-btn mem" onclick="memSub()">M-</button>
+
+        <button class="c-btn red" onclick="clearCalc()">C</button>
+        <button class="c-btn fn" onclick="appendSymbol('(')">(</button>
+        <button class="c-btn fn" onclick="appendSymbol(')')">)</button>
+        <button class="c-btn fn" onclick="applySmartPercent()">%</button>
+
+        <button class="c-btn" onclick="appendDigit('7')">7</button>
+        <button class="c-btn" onclick="appendDigit('8')">8</button>
+        <button class="c-btn" onclick="appendDigit('9')">9</button>
+        <button class="c-btn op" onclick="appendSymbol('÷')">÷</button>
+
+        <button class="c-btn" onclick="appendDigit('4')">4</button>
+        <button class="c-btn" onclick="appendDigit('5')">5</button>
+        <button class="c-btn" onclick="appendDigit('6')">6</button>
+        <button class="c-btn op" onclick="appendSymbol('×')">×</button>
+
+        <button class="c-btn" onclick="appendDigit('1')">1</button>
+        <button class="c-btn" onclick="appendDigit('2')">2</button>
+        <button class="c-btn" onclick="appendDigit('3')">3</button>
+        <button class="c-btn op" onclick="appendSymbol('-')">−</button>
+
+        <button class="c-btn" onclick="appendDigit('0')">0</button>
+        <button class="c-btn" onclick="appendComma()">,</button>
+        <button class="c-btn red" onclick="deleteLastChar()">DEL</button>
+        <button class="c-btn op" onclick="appendSymbol('+')">+</button>
+      </div>
+
+      <div class="bottom-calc-row">
+        <button class="c-btn" style="background:#5e5ce6; color:#fff; font-size:0.95rem;" onclick="swapOperands()">SWAP</button>
+        <button class="c-btn" style="background:#af52de; color:#fff; font-size:0.95rem;" onclick="trigger42Fact()">42</button>
+        <button class="c-btn op" onclick="calculateResult()">=</button>
+      </div>
+    </div>
+
+    <!-- ================= 3: EINHEITEN ================= -->
+    <div id="panel-units" class="panel hidden">
+      <h3>Einheiten- &amp; Währungsumrechner</h3>
+      <label>Kategorie</label>
+      <select id="unitCategory" onchange="onUnitCategoryChange()">
+        <option value="Zeit">Zeit</option>
+        <option value="Länge">Länge / Abstand</option>
+        <option value="Gewicht">Gewicht / Masse</option>
+        <option value="Temperatur">Temperatur</option>
+        <option value="Datenrate">Datenrate</option>
+        <option value="Speicher">IT-Speicher (SI &amp; IEC)</option>
+        <option value="Währung">Währungen (inkl. DEM &amp; DDR)</option>
+      </select>
+
+      <div id="currencyLiveBar" class="sub-card hidden">
+        <div class="flex-row" style="justify-content:space-between;">
+          <button class="btn btn-primary" onclick="fetchLiveRates()">↻ Tagesaktuelle Kurse laden</button>
+          <span id="rateStatusLabel" style="font-size:0.76rem; color:var(--muted);">Fallback-Kurse (offline)</span>
+        </div>
+      </div>
+
+      <label>Wert eingeben</label>
+      <input id="unitInputVal" type="text" value="1" oninput="computeUnitConversion()" />
+
+      <div class="row-2">
+        <div>
+          <label>Von</label>
+          <select id="unitFrom" onchange="computeUnitConversion()"></select>
+        </div>
+        <div>
+          <label>Nach</label>
+          <select id="unitTo" onchange="computeUnitConversion()"></select>
+        </div>
+      </div>
+      <button class="btn" style="margin-bottom:0.75rem;" onclick="swapUnits()">⇅ Einheiten tauschen</button>
+
+      <div class="sub-card">
+        <div style="font-size:0.75rem; color:var(--muted);">Ergebnis:</div>
+        <div id="unitResultOut" style="font-size:1.5rem; font-weight:800; color:var(--accent); font-family:monospace; margin-top:0.25rem;">0</div>
+      </div>
+    </div>
+
+    <!-- ================= 4: SUBNET (v4) ================= -->
+    <div id="panel-subnet" class="panel hidden">
+      <div class="seg-bar">
+        <button class="seg-btn active" onclick="setSubnetTab(0, this)">Subnetz &amp; FLSM</button>
+        <button class="seg-btn" onclick="setSubnetTab(1, this)">VLSM Planer</button>
+        <button class="seg-btn" onclick="setSubnetTab(2, this)">Check &amp; Overlap</button>
+      </div>
+
+      <!-- Tab 0: Standard & FLSM -->
+      <div id="subnet-tab-0">
+        <div class="sub-card">
+          <h3>IPv4 Subnetz-Berechnung</h3>
+          <div class="row-2">
+            <div>
+              <label>IPv4-Adresse</label>
+              <input id="subIpIn" type="text" value="192.168.1.0" oninput="runSubnetCalc()" />
+            </div>
+            <div>
+              <label>Präfix (CIDR)</label>
+              <select id="subCidrIn" onchange="runSubnetCalc()"></select>
+            </div>
+          </div>
+          <div class="kv" id="subSingleOut"></div>
+        </div>
+
+        <div class="sub-card">
+          <div class="flex-row" style="justify-content:space-between; margin-bottom:0.5rem;">
+            <h3 style="margin:0;">FLSM-Aufteilung (gleichmäßige Teilnetze)</h3>
+            <button class="btn btn-primary" onclick="exportSubnetPlan('flsm')">Doku / Cisco Export</button>
+          </div>
+          <label>Gewünschte Teilnetze (2 – 256)</label>
+          <input id="flsmCountIn" type="number" min="2" max="256" value="4" oninput="runSubnetCalc()" />
+          <div id="flsmOut"></div>
+        </div>
+      </div>
+
+      <!-- Tab 1: VLSM Planer -->
+      <div id="subnet-tab-1" class="hidden">
+        <div class="sub-card">
+          <h3>VLSM Basis-Netzwerk</h3>
+          <div class="row-2">
+            <div>
+              <label>Basis-IP</label>
+              <input id="vlsmIpIn" type="text" value="192.168.10.0" oninput="runVlsmCalc()" />
+            </div>
+            <div>
+              <label>Basis-Präfix (/1 – /30)</label>
+              <select id="vlsmCidrIn" onchange="runVlsmCalc()"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <h3>Subnetz-Anforderung hinzufügen</h3>
+          <div class="row-3">
+            <input id="vlsmNewName" type="text" placeholder="Name (z.B. BAR)" />
+            <input id="vlsmNewHosts" type="number" min="1" placeholder="Hosts" />
+            <button class="btn btn-primary" style="margin-bottom:0.6rem;" onclick="addVlsmReq()">+ Hinzufügen</button>
+          </div>
+          <div id="vlsmReqList"></div>
+        </div>
+
+        <div class="sub-card">
+          <div class="flex-row" style="justify-content:space-between; margin-bottom:0.5rem;">
+            <h3 style="margin:0;">Erzeugte VLSM-Aufteilung</h3>
+            <button class="btn btn-primary" onclick="exportSubnetPlan('vlsm')">Doku / Cisco Export</button>
+          </div>
+          <div id="vlsmSummary" style="font-size:0.78rem; color:var(--muted); margin-bottom:0.5rem;"></div>
+          <div id="vlsmOut"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Check & Overlap -->
+      <div id="subnet-tab-2" class="hidden">
+        <div class="sub-card">
+          <h3>IP-in-Subnetz Prüfung</h3>
+          <div class="row-2">
+            <div>
+              <label>Host-IP</label>
+              <input id="checkIpIn" type="text" value="192.168.10.42" oninput="runIpCheck()" />
+            </div>
+            <div>
+              <label>Ziel-Subnetz (IP/CIDR)</label>
+              <input id="checkNetIn" type="text" value="192.168.10.0/26" oninput="runIpCheck()" />
+            </div>
+          </div>
+          <div id="checkIpOut"></div>
+        </div>
+
+        <div class="sub-card">
+          <h3>Subnetz-Überlappungsprüfung</h3>
+          <div class="row-3">
+            <input id="ovLabelIn" type="text" placeholder="Name (z.B. VLAN 20)" />
+            <input id="ovCidrIn" type="text" placeholder="192.168.10.64/26" />
+            <button class="btn btn-primary" style="margin-bottom:0.6rem;" onclick="addOverlapEntry()">+ Prüfen</button>
+          </div>
+          <div id="ovList"></div>
+          <div id="ovWarnings" style="margin-top:0.6rem;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 5: IPv6 ================= -->
+    <div id="panel-ipv6" class="panel hidden">
+      <h3>IPv6 Subnetz &amp; Präfix-Analyse</h3>
+      <div class="row-3">
+        <div style="grid-column: span 2;">
+          <label>IPv6-Adresse / Präfix</label>
+          <input id="ipv6AddrIn" type="text" value="2001:db8:4a00::" oninput="runIpv6Calc()" />
+        </div>
+        <div>
+          <label>Präfix-Länge</label>
+          <select id="ipv6PrefixIn" onchange="runIpv6Calc()"></select>
+        </div>
+      </div>
+      <label>In N gleiche Teilnetze aufteilen (2 – 64)</label>
+      <input id="ipv6SplitIn" type="number" min="2" max="64" value="16" oninput="runIpv6Calc()" />
+
+      <div class="sub-card" id="ipv6OutCard"></div>
+    </div>
+
+    <!-- ================= 6: DIAGNOSE ================= -->
+    <div id="panel-diag" class="panel hidden">
+      <div class="sub-card">
+        <h3>MAC-Adresse OUI Lookup</h3>
+        <label>MAC-Adresse (beliebiges Trennzeichen)</label>
+        <input id="macIn" type="text" value="70:81:05:AA:BB:CC" oninput="runMacLookup()" />
+        <div id="macOut"></div>
+      </div>
+
+      <div class="sub-card">
+        <h3>Übertragungszeit-Rechner (SI &amp; IEC)</h3>
+        <div class="row-2">
+          <div>
+            <label>Dateigröße</label>
+            <input id="txSizeIn" type="number" value="50" oninput="runTransferCalc()" />
+          </div>
+          <div>
+            <label>Größeneinheit</label>
+            <select id="txSizeUnit" onchange="runTransferCalc()">
+              <option>Bit</option><option>Byte</option>
+              <option>KB</option><option>MB</option><option>GB</option><option>TB</option><option>PB</option>
+              <option>KiB</option><option>MiB</option><option selected>GiB</option><option>TiB</option><option>PiB</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div>
+            <label>Bandbreite</label>
+            <input id="txBwIn" type="number" value="1" oninput="runTransferCalc()" />
+          </div>
+          <div>
+            <label>Bandbreiteneinheit</label>
+            <select id="txBwUnit" onchange="runTransferCalc()">
+              <option>bit/s</option><option>kbit/s</option><option>Mbit/s</option>
+              <option selected>Gbit/s</option><option>Tbit/s</option>
+              <option>KB/s</option><option>MB/s</option><option>GB/s</option>
+            </select>
+          </div>
+        </div>
+        <label class="flex-row" style="margin-bottom:0.6rem; cursor:pointer;">
+          <input id="txOverhead" type="checkbox" checked onchange="runTransferCalc()" />
+          <span>TCP/IP-Overhead (~6 % Verlust) berücksichtigen</span>
+        </label>
+        <div class="kv">
+          <div>Geschätzte Dauer:</div>
+          <div id="txTimeOut" style="color:var(--green); font-size:1.05rem;">-</div>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <h3>Standard IT-Ports Referenz</h3>
+        <div class="kv">
+          <div>21 – FTP</div><div>Dateiübertragung</div>
+          <div>22 – SSH</div><div>Sichere Konsole / Terminal</div>
+          <div>53 – DNS</div><div>Namensauflösung (UDP/TCP)</div>
+          <div>80 – HTTP</div><div>Unverschlüsseltes Web</div>
+          <div>443 – HTTPS</div><div>Verschlüsseltes Web</div>
+          <div>3389 – RDP</div><div>Remote Desktop</div>
+          <div>8080 – HTTP-ALT</div><div>Alternative Web-Ports / Proxy</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 7: ELEKTRO ================= -->
+    <div id="panel-elektro" class="panel hidden">
+      <div class="seg-bar">
+        <button class="seg-btn active" onclick="setElektroTab(0, this)">Ohm / P</button>
+        <button class="seg-btn" onclick="setElektroTab(1, this)">Spannungsfall</button>
+        <button class="seg-btn" onclick="setElektroTab(2, this)">USV</button>
+        <button class="seg-btn" onclick="setElektroTab(3, this)">Widerstand</button>
+        <button class="seg-btn" onclick="setElektroTab(4, this)">E-Mobilität</button>
+        <button class="seg-btn" onclick="setElektroTab(5, this)">Leistung</button>
+      </div>
+
+      <!-- 0: Ohm -->
+      <div id="el-tab-0" class="sub-card">
+        <h3>Ohm'sches Gesetz &amp; Leistung (beliebige 2 Werte eingeben)</h3>
+        <div class="row-2">
+          <div><label>U (Volt)</label><input id="ohmU" type="text" placeholder="z.B. 230" /></div>
+          <div><label>I (Ampere)</label><input id="ohmI" type="text" placeholder="z.B. 2.5" /></div>
+          <div><label>R (Ohm)</label><input id="ohmR" type="text" placeholder="" /></div>
+          <div><label>P (Watt)</label><input id="ohmP" type="text" placeholder="" /></div>
+        </div>
+        <div class="flex-row">
+          <button class="btn btn-primary" onclick="calcOhm()">Berechnen</button>
+          <button class="btn" onclick="resetOhm()">Reset</button>
+        </div>
+        <div class="kv" id="ohmOut"></div>
+      </div>
+
+      <!-- 1: Spannungsfall -->
+      <div id="el-tab-1" class="sub-card hidden">
+        <h3>Spannungsfall Leitungsberechnung (Kupfer γ = 56)</h3>
+        <div class="row-2">
+          <div><label>Nennspannung U (V)</label><input id="vdU" type="number" value="230" oninput="calcVoltageDrop()" /></div>
+          <div><label>Strom I (A)</label><input id="vdI" type="number" value="16" oninput="calcVoltageDrop()" /></div>
+          <div><label>Leitungslänge L (m)</label><input id="vdL" type="number" value="25" oninput="calcVoltageDrop()" /></div>
+          <div><label>Querschnitt A (mm²)</label><input id="vdA" type="number" step="0.5" value="1.5" oninput="calcVoltageDrop()" /></div>
+        </div>
+        <div class="kv" id="vdOut"></div>
+      </div>
+
+      <!-- 2: USV -->
+      <div id="el-tab-2" class="sub-card hidden">
+        <h3>USV Akku Pufferzeit-Berechnung (Wirkungsgrad ~85 %)</h3>
+        <div class="row-3">
+          <div><label>Last (Watt)</label><input id="usvW" type="number" value="450" oninput="calcUsv()" /></div>
+          <div><label>Akku (Volt)</label><input id="usvV" type="number" value="24" oninput="calcUsv()" /></div>
+          <div><label>Kapazität (Ah)</label><input id="usvAh" type="number" value="18" oninput="calcUsv()" /></div>
+        </div>
+        <div class="kv" id="usvOut"></div>
+      </div>
+
+      <!-- 3: Widerstand Farbcode -->
+      <div id="el-tab-3" class="sub-card hidden">
+        <h3>4-Ring Farbcode Dekoder</h3>
+        <div class="resistor-preview">
+          <div class="resistor-wire"></div>
+          <div class="resistor-body">
+            <div class="resistor-band" id="band1"></div>
+            <div class="resistor-band" id="band2"></div>
+            <div class="resistor-band" id="band3"></div>
+            <div style="width:12px;"></div>
+            <div class="resistor-band" id="band4"></div>
+          </div>
+          <div class="resistor-wire"></div>
+        </div>
+        <div class="row-2">
+          <div><label>1. Ring</label><select id="resR1" onchange="calcResistor()"></select></div>
+          <div><label>2. Ring</label><select id="resR2" onchange="calcResistor()"></select></div>
+          <div><label>Multiplikator</label><select id="resMult" onchange="calcResistor()"></select></div>
+          <div><label>Toleranz</label><select id="resTol" onchange="calcResistor()"></select></div>
+        </div>
+        <div class="kv" id="resColorOut"></div>
+
+        <hr style="border-color:var(--border); margin:0.9rem 0;" />
+        <h3>Reihen- &amp; Parallelschaltung</h3>
+        <div class="row-2">
+          <div><label>R1 (Ω)</label><input id="serR1" type="number" value="100" oninput="calcSeriesParallel()" /></div>
+          <div><label>R2 (Ω)</label><input id="serR2" type="number" value="220" oninput="calcSeriesParallel()" /></div>
+        </div>
+        <div class="kv" id="serParOut"></div>
+      </div>
+
+      <!-- 4: E-Mobilität -->
+      <div id="el-tab-4" class="sub-card hidden">
+        <h3>E-Mobilität &amp; Ladeinfrastruktur (inkl. ~10 % Verluste)</h3>
+        <div class="row-3">
+          <div><label>Akkukapazität (kWh)</label><input id="evCap" type="number" value="68" oninput="calcEvCharging()" /></div>
+          <div><label>Start-SoC (%)</label><input id="evStart" type="number" value="20" oninput="calcEvCharging()" /></div>
+          <div><label>Ziel-SoC (%)</label><input id="evTarget" type="number" value="80" oninput="calcEvCharging()" /></div>
+        </div>
+        <label>Ladeleistung: <strong id="evKwLabel" style="color:var(--accent-2);">11.0 kW</strong></label>
+        <input id="evKwRange" type="range" min="2.2" max="350" step="0.1" value="11" oninput="setEvKw(this.value)" />
+        <div class="flex-row" style="margin-bottom:0.6rem;">
+          <button class="btn" onclick="setEvKw(11)">11 kW</button>
+          <button class="btn" onclick="setEvKw(22)">22 kW</button>
+          <button class="btn" onclick="setEvKw(150)">150 kW</button>
+          <button class="btn" onclick="setEvKw(165)">165 kW</button>
+        </div>
+        <label class="flex-row" style="margin-bottom:0.6rem; cursor:pointer;">
+          <input id="evLosses" type="checkbox" checked onchange="calcEvCharging()" />
+          <span>Ladeverluste einrechnen (~10 %)</span>
+        </label>
+        <div class="kv">
+          <div>Berechnete Ladezeit:</div>
+          <div id="evTimeOut" style="color:var(--green); font-size:1.1rem;">-</div>
+        </div>
+      </div>
+
+      <!-- 5: Leistungsarten -->
+      <div id="el-tab-5" class="sub-card hidden">
+        <h3>Leistungsdreieck (Wirk-, Schein- &amp; Blindleistung)</h3>
+        <div class="row-3">
+          <div><label>U (Volt)</label><input id="triU" type="number" value="230" oninput="calcPowerTriangle()" /></div>
+          <div><label>I (Ampere)</label><input id="triI" type="number" value="10" oninput="calcPowerTriangle()" /></div>
+          <div><label>cos φ (0–1)</label><input id="triPf" type="number" step="0.01" value="0.85" oninput="calcPowerTriangle()" /></div>
+        </div>
+        <div class="kv" id="triOut"></div>
+
+        <hr style="border-color:var(--border); margin:0.9rem 0;" />
+        <h3>Nutz- &amp; Verlustleistung / Wirkungsgrad η</h3>
+        <div class="row-3">
+          <div><label>Zugeführt P_zu (W)</label><input id="effZu" type="text" value="1000" oninput="calcEfficiency()" /></div>
+          <div><label>Nutz P_ab (W)</label><input id="effAb" type="text" value="850" oninput="calcEfficiency()" /></div>
+          <div><label>Verlust P_V (W)</label><input id="effPv" type="text" placeholder="Optional" oninput="calcEfficiency()" /></div>
+        </div>
+        <div class="kv" id="effOut"></div>
+      </div>
+    </div>
+
+    <!-- ================= 9: NETZTEIL (PC) ================= -->
+    <div id="panel-psu" class="panel hidden">
+      <div class="sub-card" style="text-align:center;">
+        <div style="font-size:0.75rem; font-weight:800; color:var(--muted); font-family:monospace;">EMPFOHLENES NETZTEIL</div>
+        <div id="psuRecOut" style="font-size:2.4rem; font-weight:800; color:var(--accent); font-family:monospace; margin:0.2rem 0;">550 Watt</div>
+        <div id="psuSubOut" style="font-size:0.82rem; color:var(--muted);">Basisverbrauch: 336 W • Inkl. +30 % Lastspitzen-Puffer: 437 W</div>
+      </div>
+
+      <div id="psuSelectors"></div>
+    </div>
+
+    <!-- ================= 10: IT-OVERLAYS ================= -->
+    <div id="panel-itOverlays" class="panel hidden">
+      <div class="seg-bar">
+        <button class="seg-btn active" onclick="setOverlayTab(0, this)">RJ45 Pinout</button>
+        <button class="seg-btn" onclick="setOverlayTab(1, this)">LWL &amp; Stecker</button>
+        <button class="seg-btn" onclick="setOverlayTab(2, this)">PoE-Standards</button>
+      </div>
+
+      <div id="ovl-tab-0" class="sub-card">
+        <div class="flex-row" style="margin-bottom:0.75rem;">
+          <button class="btn btn-primary" id="btnT568B" onclick="renderRj45('T568B')">TIA-568B (Standard DE)</button>
+          <button class="btn" id="btnT568A" onclick="renderRj45('T568A')">TIA-568A</button>
+        </div>
+        <div id="rj45List"></div>
+        <p style="font-size:0.76rem; color:var(--muted); margin-top:0.6rem;">
+          Hinweis: Crossover-Kabel = eine Seite T568A, andere Seite T568B (Pins 1↔3 und 2↔6 gekreuzt).
+        </p>
+      </div>
+
+      <div id="ovl-tab-1" class="sub-card hidden">
+        <h3>Glasfaser-Kategorien</h3>
+        <div class="kv" style="margin-bottom:1rem;">
+          <div>OM3 (Multimode)</div><div>50/125 µm • Aqua (Türkis) • 850 nm • bis 300 m @ 10 Gbit/s</div>
+          <div>OM4 (Multimode)</div><div>50/125 µm • Erikaviolett/Aqua • 850 nm • 400–550 m @ 10 Gbit/s</div>
+          <div>OM5 (Wideband MM)</div><div>50/125 µm • Limonengrün • 850–953 nm • 400 m @ 40/100 Gbit/s</div>
+          <div>OS2 (Singlemode)</div><div>9/125 µm • Gelb • 1310 / 1550 nm • bis 40+ km @ 10–100 Gbit/s</div>
+        </div>
+        <h3>Steckverbinder &amp; Schliffe</h3>
+        <div class="kv">
+          <div>LC (Duplex)</div><div>Standard für SFP / SFP+ Transceiver (1,25 mm Ferrule)</div>
+          <div>SC (Simplex/Duplex)</div><div>Patchfelder &amp; FTTH-Anschlüsse (2,5 mm Ferrule)</div>
+          <div>MPO / MTP</div><div>Mehrfaser-Stecker (12/24 Fasern) für 40G/100G/400G Rechenzentren</div>
+          <div>APC vs. UPC</div><div>APC (Grün, 8° Schrägschliff, geringste Reflexion) • UPC (Blau, 0°)</div>
+        </div>
+      </div>
+
+      <div id="ovl-tab-2" class="sub-card hidden">
+        <h3>PoE-Standards &amp; Kabellängen-Verlust</h3>
+        <select id="poeTypeSel" onchange="renderPoe()">
+          <option value="0">PoE Typ 1 (IEEE 802.3af – max. 15,4 W PSE / 12,95 W PD)</option>
+          <option value="1" selected>PoE+ Typ 2 (IEEE 802.3at – max. 30,0 W PSE / 25,5 W PD)</option>
+          <option value="2">PoE++ Typ 3 (IEEE 802.3bt – max. 60,0 W PSE / 51,0 W PD)</option>
+          <option value="3">PoE++ Typ 4 (IEEE 802.3bt – max. 90,0 W PSE / 71,3 W PD)</option>
+        </select>
+        <label>Kabellänge: <strong id="poeLenLabel">50 m</strong></label>
+        <input id="poeLenRange" type="range" min="5" max="100" step="5" value="50" oninput="renderPoe()" />
+        <div class="kv" id="poeOut"></div>
+      </div>
+    </div>
+
+    <!-- ================= 11: RPN & STATS ================= -->
+    <div id="panel-rpnStats" class="panel hidden">
+      <div class="sub-card" style="text-align:right;">
+        <div class="flex-row" style="justify-content:space-between; font-size:0.75rem; font-family:monospace;">
+          <span style="color:var(--accent); font-weight:800;">RPN STACK (<span id="rpnStackCount">0</span>)</span>
+          <span id="rpnStatusMsg" style="color:var(--red); font-weight:700;"></span>
+        </div>
+        <div id="rpnStackPreview" style="font-family:monospace; font-size:0.85rem; color:var(--muted); margin:0.35rem 0;"></div>
+        <div id="rpnInputDisplay" style="font-family:monospace; font-size:1.85rem; font-weight:800; border-top:1px solid var(--border); padding-top:0.35rem;">0</div>
+      </div>
+
+      <div class="calc-grid-5">
+        <button class="c-btn bit" onclick="rpnEnter()">ENTER</button>
+        <button class="c-btn red" style="font-size:0.85rem;" onclick="rpnClear()">CLR</button>
+        <button class="c-btn mem" onclick="rpnDrop()">DROP</button>
+        <button class="c-btn op" style="font-size:0.85rem;" onclick="rpnSwap()">A&gt;B</button>
+        <button class="c-btn sci" onclick="rpnRoll()">ROLL</button>
+      </div>
+
+      <div class="calc-grid-4">
+        <button class="c-btn" onclick="rpnKey('7')">7</button>
+        <button class="c-btn" onclick="rpnKey('8')">8</button>
+        <button class="c-btn" onclick="rpnKey('9')">9</button>
+        <button class="c-btn op" onclick="rpnBinary('+')">+</button>
+
+        <button class="c-btn" onclick="rpnKey('4')">4</button>
+        <button class="c-btn" onclick="rpnKey('5')">5</button>
+        <button class="c-btn" onclick="rpnKey('6')">6</button>
+        <button class="c-btn op" onclick="rpnBinary('-')">−</button>
+
+        <button class="c-btn" onclick="rpnKey('1')">1</button>
+        <button class="c-btn" onclick="rpnKey('2')">2</button>
+        <button class="c-btn" onclick="rpnKey('3')">3</button>
+        <button class="c-btn op" onclick="rpnBinary('×')">×</button>
+
+        <button class="c-btn" onclick="rpnKey('0')">0</button>
+        <button class="c-btn" onclick="rpnKey(',')">,</button>
+        <button class="c-btn fn" onclick="rpnBackspace()">←</button>
+        <button class="c-btn op" onclick="rpnBinary('÷')">÷</button>
+      </div>
+
+      <div class="calc-grid-4" style="margin-top:0.4rem;">
+        <button class="c-btn sci" onclick="rpnUnary('x²')">x²</button>
+        <button class="c-btn sci" onclick="rpnUnary('√x')">√x</button>
+        <button class="c-btn sci" onclick="rpnUnary('+/-')">+/-</button>
+        <button class="c-btn" style="background:var(--green); color:#000; font-size:0.82rem;" onclick="rpnAddStat()">+STAT (x~m)</button>
+      </div>
+
+      <div class="sub-card" style="margin-top:0.75rem;">
+        <div class="flex-row" style="justify-content:space-between;">
+          <h3 style="margin:0; color:var(--green);">STATISTIK (<span id="statSampleCount">0</span> Werte)</h3>
+          <button class="btn btn-danger" style="padding:0.3rem 0.6rem; font-size:0.75rem;" onclick="rpnClearStats()">Leeren</button>
+        </div>
+        <div id="rpnStatsOut" style="margin-top:0.5rem;"></div>
+      </div>
+    </div>
+
+    <!-- ================= 12: SOKOBAN (40 handkuratierte Mehrraum- & Steigerungs-Level) ================= -->
+    <div id="panel-sokoban" class="panel hidden">
+      <div class="sub-card">
+        <div class="flex-row" style="justify-content:space-between;">
+          <div>
+            <strong>👤 <span id="sokoPlayerName">Spieler 1</span></strong>
+            <span class="badge badge-blue" id="sokoUnlockedBadge">Freigeschaltet: Lvl 1</span>
+            <span class="badge badge-orange" id="sokoScoreBadge">🏆 0 Pkt</span>
+          </div>
+          <div class="flex-row">
+            <button class="btn" onclick="sokoSwitchPlayer()">Spieler wechseln</button>
+            <button class="btn btn-danger" onclick="sokoResetCampaign()">Neu ab Lvl 1</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <div class="flex-row" style="justify-content:space-between; margin-bottom:0.5rem;">
+          <div class="flex-row">
+            <button class="btn" onclick="sokoChangeLevel(-1)">◀</button>
+            <strong id="sokoLevelTitle" style="font-size:0.95rem;">Level 1 / 40</strong>
+            <button class="btn" onclick="sokoChangeLevel(1)">▶</button>
+          </div>
+          <div class="flex-row">
+            <button class="btn" onclick="sokoUndo()">↩ Undo</button>
+            <button class="btn" onclick="sokoStartLevel(sokoState.currentLevel)">↻ Reset</button>
+          </div>
+        </div>
+        <div class="flex-row" style="justify-content:space-between; font-family:monospace; font-size:0.82rem; color:var(--muted);">
+          <span id="sokoSubtitle">Stufe 1: Einstieg</span>
+          <span>Züge: <strong id="sokoMoves" style="color:var(--text);">0</strong> | Zeit: <strong id="sokoTimer" style="color:var(--accent);">00:00</strong></span>
+        </div>
+
+        <div style="text-align:center; overflow-x:auto;">
+          <div id="sokoBoard" class="soko-board"></div>
+        </div>
+
+        <div id="sokoWinBanner" class="sub-card hidden" style="border-color:var(--green); text-align:center; margin-top:0.5rem;">
+          <div style="color:var(--green); font-weight:800; font-size:1rem;" id="sokoWinTitle">🎉 Level geschafft!</div>
+          <div id="sokoWinDetails" style="font-size:0.84rem; margin:0.35rem 0;"></div>
+          <button class="btn btn-primary" onclick="sokoNextLevel()">Nächstes Level →</button>
+        </div>
+
+        <div class="dpad">
+          <div></div>
+          <button onclick="sokoMove(-1, 0)">▲</button>
+          <div></div>
+          <button onclick="sokoMove(0, -1)">◀</button>
+          <button onclick="sokoMove(1, 0)">▼</button>
+          <button onclick="sokoMove(0, 1)">▶</button>
+        </div>
+        <p style="text-align:center; font-size:0.74rem; color:var(--muted); margin-top:0.5rem;">
+          Steuerung per D-Pad oder Tastatur (Pfeiltasten / WASD, Z = Undo, R = Reset).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODALS (Verlauf, Settings, Konstanten, Export) ================= -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong id="modalTitle">Modal</strong>
+        <button class="btn" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
     </div>
   </div>
 
   <script>
-    function showTab(id, btn) {
-      document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden"));
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      document.getElementById("tab-" + id).classList.remove("hidden");
-      btn.classList.add("active");
-    }
-    function addTok(t) { document.getElementById("expr").value += t; }
-    function clearExpr() { document.getElementById("expr").value = ""; }
-    function evalExpr() {
-      const el = document.getElementById("expr");
+    /* ==========================================================================
+       1. APP STATE, THEMES, PERSISTENCE & FORMATTING
+       ========================================================================== */
+    const STORAGE_KEYS = {
+      settings: "calc2_web_settings_v1",
+      history: "calc2_web_history_v1",
+      soko: "calc2_web_sokoban_v1"
+    };
+
+    let appState = {
+      mode: "basic",
+      theme: "proDark",
+      useThousands: true,
+      precision: 4,
+      diceSides: 6,
+      useOrderOfOps: true,
+      angleMode: "DEG",
+      displayValue: "0",
+      formulaDisplay: "",
+      formulaExpression: "",
+      isTypingNewNumber: true,
+      hasEvaluatedResult: false,
+      memoryValue: 0,
+      hasMemory: false
+    };
+
+    let calcHistory = [];
+
+    function loadAppPersistence() {
       try {
-        if (!/^[0-9+\-*/().\sMathsqrtpowPI]+$/.test(el.value)) throw new Error("Ungültig");
-        el.value = String(Function('"use strict";return (' + el.value + ')')());
-      } catch { el.value = "Fehler"; }
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings));
+        if (s) Object.assign(appState, s);
+      } catch {}
+      try {
+        const h = JSON.parse(localStorage.getItem(STORAGE_KEYS.history));
+        if (Array.isArray(h)) calcHistory = h;
+      } catch {}
+      applyTheme(appState.theme);
+      updateHistoryBadge();
     }
 
-    function intToIp(n) { return [(n>>>24)&255, (n>>>16)&255, (n>>>8)&255, n&255].join("."); }
-    function calcSubnet() {
-      const val = document.getElementById("cidrInput").value.trim();
-      const [ipStr, prefixStr] = val.split("/");
-      const prefix = parseInt(prefixStr, 10);
-      const parts = ipStr.split(".").map(Number);
-      if (parts.length !== 4 || parts.some(p => isNaN(p) || p < 0 || p > 255) || isNaN(prefix) || prefix < 0 || prefix > 32) {
-        document.getElementById("subnetOut").innerHTML = "<div>Fehler</div><div>Bitte gültiges IPv4/CIDR-Format eingeben.</div>";
+    function saveAppPersistence() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify({
+          theme: appState.theme,
+          useThousands: appState.useThousands,
+          precision: appState.precision,
+          diceSides: appState.diceSides,
+          useOrderOfOps: appState.useOrderOfOps,
+          angleMode: appState.angleMode
+        }));
+        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(calcHistory.slice(-100)));
+      } catch {}
+      updateHistoryBadge();
+    }
+
+    function applyTheme(theme) {
+      appState.theme = theme;
+      document.body.className = "";
+      if (theme === "cyberPurple") document.body.classList.add("theme-cyber");
+      else if (theme === "classicApple") document.body.classList.add("theme-apple");
+      else if (theme === "matrixGreen") document.body.classList.add("theme-matrix");
+    }
+
+    function formatResult(val) {
+      if (typeof val !== "number" || !Number.isFinite(val)) return "Ungültiger Wert";
+      if (val !== 0 && (Math.abs(val) < 1e-4 || Math.abs(val) >= 1e12)) {
+        return val.toExponential(6).replace(".", ",");
+      }
+      const minFrac = appState.precision === 2 ? 2 : 0;
+      const maxFrac = appState.precision;
+      return val.toLocaleString("de-DE", {
+        useGrouping: appState.useThousands,
+        minimumFractionDigits: minFrac,
+        maximumFractionDigits: maxFrac
+      });
+    }
+
+    function parseGermanFloat(str) {
+      if (!str) return NaN;
+      const clean = String(str).trim().replace(/\./g, "").replace(",", ".");
+      return parseFloat(clean);
+    }
+
+    /* ==========================================================================
+       2. MODE NAVIGATION
+       ========================================================================== */
+    function setMode(mode) {
+      appState.mode = mode;
+      document.querySelectorAll(".mode-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === mode);
+      });
+
+      const isCalcDisplay = ["basic", "scientific", "hexBin"].includes(mode);
+      document.getElementById("mainDisplayBox").classList.toggle("hidden", !isCalcDisplay);
+      document.getElementById("calcSubControls").classList.toggle("hidden", !["basic", "scientific"].includes(mode));
+      document.getElementById("btnAngleMode").classList.toggle("hidden", mode !== "scientific");
+
+      document.getElementById("panel-calc").classList.toggle("hidden", !isCalcDisplay);
+      document.getElementById("scientificRows").classList.toggle("hidden", mode !== "scientific");
+      document.getElementById("hexBinSection").classList.toggle("hidden", mode !== "hexBin");
+
+      ["units", "subnet", "ipv6", "diag", "elektro", "psu", "itOverlays", "rpnStats", "sokoban"].forEach(p => {
+        document.getElementById("panel-" + p).classList.toggle("hidden", mode !== p);
+      });
+
+      const labels = {
+        basic: "BASIC", scientific: "SCIENTIFIC", hexBin: "BASE/HEX"
+      };
+      if (labels[mode]) {
+        document.getElementById("modeIndicator").textContent = "MODE: " + labels[mode];
+      }
+      if (mode === "hexBin") {
+        updateBaseConversions();
+        updateReverseChar();
+        updateCryptoHashes();
+      }
+    }
+
+    /* ==========================================================================
+       3. BASIC, SCIENTIFIC & BASE/HEX CALCULATOR ENGINE
+       ========================================================================== */
+    const NERD_FACTS = [
+      "42 – Die Antwort auf das Leben, das Universum und den ganzen Rest. (Und vergiss dein Handtuch nicht!)",
+      "0x2A in Hex, 0b101010 in Binär – und 100 % die richtige Antwort in der IHK-Prüfung.",
+      "Es gibt 10 Arten von Menschen: Die, die Binär verstehen, und die, die es nicht tun.",
+      "Layer-8-Problem erkannt: Der Fehler sitzt meist ca. 40 cm vor dem Monitor.",
+      "Kein Backup, kein Mitleid! (3-2-1-Regel: 3 Kopien, 2 Medien, 1 Offsite.)",
+      "DNS ist immer schuld. Selbst wenn es nicht DNS ist – es war trotzdem DNS.",
+      "Ein UDP-Witz: Ich würde dir ja einen erzählen, aber ich weiß nicht, ob er ankommt.",
+      "Ein TCP-Witz: Hallo, möchtest du einen TCP-Witz hören? – Ja, ich möchte einen TCP-Witz hören. – Okay, hier ist der TCP-Witz.",
+      "127.0.0.1 – Nirgendwo ist es schöner als zu Hause (::1 für IPv6-Profis).",
+      "Merksatz Elektrotechnik: Blau ist Schwarz und Plus ist Minus – zumindest bis es knallt.",
+      "Wer misst, misst Mist – vor allem ohne Bezugspotenzial auf der falschen Messspitze.",
+      "404: Kaffeepause nicht gefunden. Bitte Administrator neu starten.",
+      "Freitag nach eins macht jeder seins – aber bitte vorher kein Produktiv-Update deployen!",
+      "IPv6 hat 3,4 × 10³⁸ Adressen. Das reicht für ca. 42 IP-Adressen pro Sandkorn auf der Erde.",
+      "Widerstand ist zwecklos – zumindest wenn R gegen 0 Ω geht (Kurzschluss!).",
+      "Ein Byte sind 8 Bit. Ein Nibble sind 4 Bit. Und ein Häppchen Pause hat sich jeder verdient.",
+      "RJ45-Crimp-Regel Nr. 1: Erst die Knickschutztülle aufs Kabel schieben, DANN den Stecker crimpen!",
+      "USV-Weisheit: Ein Stromausfall kommt immer exakt 3 Sekunden bevor man auf Speichern drückt.",
+      "ASCII 42 ist das Sternchen '*' – in Regex der Quantifizierer, in C der Zeiger.",
+      "Spannungsfall über 3 %? Entweder Kupferquerschnitt erhöhen oder das Rack näher ans Kraftwerk schieben!"
+    ];
+
+    const PHYSICS_CONSTANTS = [
+      { cat: "Fundamentalkonstanten", name: "Lichtgeschwindigkeit", sym: "c", val: 299792458, unit: "m/s" },
+      { cat: "Fundamentalkonstanten", name: "Gravitationskonstante", sym: "G", val: 6.67430e-11, unit: "m³/(kg·s²)" },
+      { cat: "Fundamentalkonstanten", name: "Planck-Wirkungsquantum", sym: "h", val: 6.62607015e-34, unit: "J·s" },
+      { cat: "Fundamentalkonstanten", name: "Elementarladung", sym: "e", val: 1.602176634e-19, unit: "C" },
+      { cat: "Fundamentalkonstanten", name: "Elektrische Feldkonstante", sym: "ε₀", val: 8.854187817e-12, unit: "F/m" },
+      { cat: "Fundamentalkonstanten", name: "Magnetische Feldkonstante", sym: "μ₀", val: 1.25663706212e-6, unit: "N/A²" },
+      { cat: "Fundamentalkonstanten", name: "Avogadro-Konstante", sym: "N_A", val: 6.02214076e23, unit: "mol⁻¹" },
+      { cat: "Fundamentalkonstanten", name: "Boltzmann-Konstante", sym: "k_B", val: 1.380649e-23, unit: "J/K" },
+      { cat: "Fundamentalkonstanten", name: "Goldener Schnitt", sym: "φ", val: 1.61803398875, unit: "Zahl" },
+      { cat: "Fundamentalkonstanten", name: "Euler'sche Zahl", sym: "e", val: Math.E, unit: "Zahl" },
+      { cat: "Fundamentalkonstanten", name: "Kreiszahl", sym: "π", val: Math.PI, unit: "Zahl" },
+      { cat: "Astronomie & Planeten", name: "Erdmasse", sym: "M_E", val: 5.9722e24, unit: "kg" },
+      { cat: "Astronomie & Planeten", name: "Erdradius (mittler)", sym: "R_E", val: 6371000, unit: "m" },
+      { cat: "Astronomie & Planeten", name: "Mondmasse", sym: "M_M", val: 7.342e22, unit: "kg" },
+      { cat: "Astronomie & Planeten", name: "Mondradius (mittler)", sym: "R_M", val: 1737400, unit: "m" }
+    ];
+
+    function syncDisplay() {
+      document.getElementById("displayValue").textContent = appState.displayValue;
+      document.getElementById("formulaDisplay").innerHTML = appState.formulaDisplay || "&nbsp;";
+      document.getElementById("memIndicator").textContent = appState.hasMemory ? ("MEM: " + formatResult(appState.memoryValue)) : "";
+      document.getElementById("diceBtnLabel").textContent = appState.diceSides === 0 ? "🎲d A-Z" : ("🎲d" + appState.diceSides);
+      if (appState.mode === "hexBin") updateBaseConversions();
+    }
+
+    function toggleOrderOfOps() {
+      appState.useOrderOfOps = !appState.useOrderOfOps;
+      const btn = document.getElementById("btnOrderOfOps");
+      btn.textContent = appState.useOrderOfOps ? "Math (Punkt vor Strich)" : "Tischrechner (Sequentiell)";
+      btn.classList.toggle("active", appState.useOrderOfOps);
+      saveAppPersistence();
+    }
+
+    function cycleAngleMode() {
+      const order = ["DEG", "RAD", "GON"];
+      appState.angleMode = order[(order.indexOf(appState.angleMode) + 1) % 3];
+      document.getElementById("btnAngleMode").textContent = "Winkel: " + appState.angleMode;
+      saveAppPersistence();
+    }
+
+    function appendDigit(d) {
+      if (appState.hasEvaluatedResult) {
+        appState.displayValue = d;
+        appState.formulaExpression = d;
+        appState.hasEvaluatedResult = false;
+        appState.isTypingNewNumber = false;
+      } else if (appState.isTypingNewNumber) {
+        appState.displayValue = d;
+        const trimmed = appState.formulaExpression.trim();
+        if (!trimmed) appState.formulaExpression = d;
+        else if (/[+\-×÷^()|&]$/.test(trimmed) || trimmed.endsWith("mod") || trimmed.endsWith("<<") || trimmed.endsWith(">>")) {
+          appState.formulaExpression = trimmed + " " + d;
+        } else {
+          appState.formulaExpression = d;
+        }
+        appState.isTypingNewNumber = false;
+      } else {
+        if (appState.displayValue === "0") {
+          appState.displayValue = d;
+          appState.formulaExpression = appState.formulaExpression.endsWith("0")
+            ? appState.formulaExpression.slice(0, -1) + d
+            : appState.formulaExpression + d;
+        } else {
+          appState.displayValue += d;
+          appState.formulaExpression += d;
+        }
+      }
+      appState.formulaExpression = appState.formulaExpression.replace(/\s+/g, " ");
+      appState.formulaDisplay = appState.formulaExpression;
+      syncDisplay();
+    }
+
+    function appendComma() {
+      if (appState.hasEvaluatedResult) {
+        appState.displayValue = "0,";
+        appState.formulaExpression = "0.";
+        appState.hasEvaluatedResult = false;
+        appState.isTypingNewNumber = false;
+      } else if (appState.isTypingNewNumber) {
+        appState.displayValue = "0,";
+        const trimmed = appState.formulaExpression.trim();
+        appState.formulaExpression = trimmed ? trimmed + " 0." : "0.";
+        appState.isTypingNewNumber = false;
+      } else if (!appState.displayValue.includes(",")) {
+        appState.displayValue += ",";
+        appState.formulaExpression += ".";
+      }
+      appState.formulaDisplay = appState.formulaExpression;
+      syncDisplay();
+    }
+
+    function appendSymbol(sym) {
+      const trimmed = appState.formulaExpression.trim();
+      if (appState.hasEvaluatedResult) {
+        appState.formulaExpression = (trimmed || appState.displayValue) + " " + sym;
+        appState.hasEvaluatedResult = false;
+      } else if (sym === "(") {
+        appState.formulaExpression = (!trimmed || trimmed === "0") ? "(" : trimmed + " (";
+      } else if (trimmed) {
+        appState.formulaExpression = trimmed + " " + sym;
+      } else {
+        appState.formulaExpression = appState.displayValue + " " + sym;
+      }
+      appState.formulaExpression = appState.formulaExpression.replace(/\s+/g, " ");
+      appState.formulaDisplay = appState.formulaExpression;
+      appState.isTypingNewNumber = true;
+      syncDisplay();
+    }
+
+    function deleteLastChar() {
+      if (appState.hasEvaluatedResult) { clearCalc(); return; }
+      let trimmed = appState.formulaExpression.trim();
+      if (!trimmed) { appState.displayValue = "0"; appState.isTypingNewNumber = true; syncDisplay(); return; }
+      if (trimmed.endsWith("mod")) trimmed = trimmed.slice(0, -3).trim();
+      else if (trimmed.endsWith("<<") || trimmed.endsWith(">>")) trimmed = trimmed.slice(0, -2).trim();
+      else trimmed = trimmed.slice(0, -1).trim();
+
+      appState.formulaExpression = trimmed;
+      appState.formulaDisplay = trimmed;
+      const tokens = trimmed.split(" ").filter(Boolean);
+      const last = tokens[tokens.length - 1];
+      if (last && !isNaN(Number(last.replace(",", ".")))) {
+        appState.displayValue = formatResult(Number(last.replace(",", ".")));
+        appState.isTypingNewNumber = false;
+      } else {
+        appState.displayValue = "0";
+        appState.isTypingNewNumber = true;
+      }
+      syncDisplay();
+    }
+
+    function clearCalc() {
+      appState.displayValue = "0";
+      appState.formulaDisplay = "";
+      appState.formulaExpression = "";
+      appState.isTypingNewNumber = true;
+      appState.hasEvaluatedResult = false;
+      syncDisplay();
+    }
+
+    function applySmartPercent() {
+      const cur = parseGermanFloat(appState.displayValue);
+      if (isNaN(cur)) return;
+      const tokens = appState.formulaExpression.replace(/,/g, ".").trim().split(/\s+/).filter(Boolean);
+      if (appState.useOrderOfOps) {
+        const pct = cur / 100;
+        appState.displayValue = formatResult(pct);
+        if (tokens.length && !appState.hasEvaluatedResult) {
+          if (!isNaN(Number(tokens[tokens.length - 1]))) tokens[tokens.length - 1] = String(pct);
+          else tokens.push(String(pct));
+          appState.formulaExpression = tokens.join(" ");
+        } else {
+          appState.formulaExpression = String(pct);
+          appState.hasEvaluatedResult = false;
+        }
+        appState.formulaDisplay = appState.formulaExpression;
+        appState.isTypingNewNumber = true;
+      } else if (tokens.length >= 3) {
+        const op = tokens[tokens.length - 2];
+        const baseVal = evalSequential(tokens.slice(0, -2).join(" ")) ?? Number(tokens[0]) ?? 0;
+        const pctAmount = baseVal * (cur / 100);
+        let res = pctAmount;
+        if (op === "+") res = baseVal + pctAmount;
+        else if (op === "-") res = baseVal - pctAmount;
+        else if (op === "÷" || op === "/") res = cur === 0 ? NaN : baseVal / (cur / 100);
+        const fRes = formatResult(res);
+        const lbl = `${formatResult(baseVal)} ${op} ${formatResult(cur)}%`;
+        appState.displayValue = fRes;
+        appState.formulaDisplay = lbl + " =";
+        appState.formulaExpression = String(res);
+        appState.hasEvaluatedResult = true;
+        appState.isTypingNewNumber = true;
+        addHistory(lbl, fRes);
+      } else {
+        const pct = cur / 100;
+        appState.displayValue = formatResult(pct);
+        appState.formulaExpression = String(pct);
+        appState.formulaDisplay = appState.formulaExpression;
+        appState.isTypingNewNumber = true;
+      }
+      syncDisplay();
+    }
+
+    function evalMathExpr(expr) {
+      let clean = expr.replace(/=/g, "").replace(/×/g, "*").replace(/÷/g, "/").replace(/\^/g, "**").replace(/\bmod\b/g, "%").trim();
+      if (!clean) return null;
+      clean = clean.replace(/(\d|\))\s*\(/g, "$1 * (").replace(/\)\s*(\d)/g, ") * $1");
+      if (!/^[0-9+\-*/%.()eE\s]+$/.test(clean)) return null;
+      try {
+        const val = Function('"use strict"; return (' + clean + ')')();
+        return (typeof val === "number" && Number.isFinite(val)) ? val : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function evalSequential(expr) {
+      let clean = expr.replace(/=/g, "").trim();
+      if (!clean) return null;
+      while (clean.includes(")")) {
+        const closeIdx = clean.indexOf(")");
+        const openIdx = clean.lastIndexOf("(", closeIdx);
+        if (openIdx === -1) return null;
+        const inner = evalSequential(clean.slice(openIdx + 1, closeIdx));
+        if (inner === null) return null;
+        clean = clean.slice(0, openIdx) + " " + inner + " " + clean.slice(closeIdx + 1);
+      }
+      if (clean.includes("(")) return null;
+      const tokens = clean.split(/\s+/).filter(Boolean);
+      let acc = Number(tokens[0]);
+      if (isNaN(acc)) return null;
+      for (let i = 1; i < tokens.length - 1; i += 2) {
+        const op = tokens[i];
+        const rhs = Number(tokens[i + 1]);
+        if (isNaN(rhs)) return null;
+        if (op === "+") acc += rhs;
+        else if (op === "-") acc -= rhs;
+        else if (op === "×" || op === "*") acc *= rhs;
+        else if (op === "÷" || op === "/") { if (rhs === 0) return null; acc /= rhs; }
+        else if (op === "^") acc = Math.pow(acc, rhs);
+        else if (op === "mod" || op === "%") { if (rhs === 0) return null; acc = acc % rhs; }
+        else return null;
+      }
+      return Number.isFinite(acc) ? acc : null;
+    }
+
+    function parseHexOrDecBigInt(str) {
+      const clean = str.trim().replace(/^0x/i, "");
+      if (!clean) return null;
+      if (appState.mode === "hexBin" || /[a-f]/i.test(clean)) {
+        if (!/^-?[0-9a-f]+$/i.test(clean)) return null;
+        return clean.startsWith("-") ? -BigInt("0x" + clean.slice(1)) : BigInt("0x" + clean);
+      }
+      if (!/^-?\d+$/.test(clean)) return null;
+      return BigInt(clean);
+    }
+
+    function evalBitwiseExpr(expr) {
+      const tokens = expr.trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return null;
+      let acc = parseHexOrDecBigInt(tokens[0]);
+      if (acc === null) return null;
+      if (tokens.length === 1) return acc;
+      if (tokens.length % 2 === 0) return null;
+      for (let i = 1; i < tokens.length - 1; i += 2) {
+        const op = tokens[i];
+        const rhs = parseHexOrDecBigInt(tokens[i + 1]);
+        if (rhs === null) return null;
+        if (op === "&") acc = acc & rhs;
+        else if (op === "|") acc = acc | rhs;
+        else if (op === "^") acc = acc ^ rhs;
+        else if (op === "<<") acc = acc << BigInt(Math.min(Math.max(Number(rhs), 0), 63));
+        else if (op === ">>") acc = acc >> BigInt(Math.min(Math.max(Number(rhs), 0), 63));
+        else if (op === "+") acc = acc + rhs;
+        else if (op === "-") acc = acc - rhs;
+        else if (op === "*" || op === "×") acc = acc * rhs;
+        else if (op === "/" || op === "÷") { if (rhs === 0n) return null; acc = acc / rhs; }
+        else return null;
+      }
+      return acc;
+    }
+
+    function applyBitwiseNot() {
+      const v = parseHexOrDecBigInt(appState.displayValue.replace(",", "."));
+      if (v === null) return;
+      appState.displayValue = (~v).toString();
+      syncDisplay();
+    }
+
+    function calculateResult() {
+      const cleanExpr = appState.formulaExpression.replace(/,/g, ".").trim();
+      if (!cleanExpr) return;
+
+      if (/(\/|÷)\s*0(\.0+)?(\s|$)/.test(cleanExpr)) {
+        appState.displayValue = "Division durch 0 nicht möglich";
+        appState.hasEvaluatedResult = true;
+        appState.isTypingNewNumber = true;
+        syncDisplay();
         return;
       }
-      const ip = ((parts[0]<<24) | (parts[1]<<16) | (parts[2]<<8) | parts[3]) >>> 0;
-      const mask = prefix === 0 ? 0 : (0xFFFFFFFF << (32 - prefix)) >>> 0;
-      const net = (ip & mask) >>> 0;
-      const bcast = (net | (~mask >>> 0)) >>> 0;
-      const hosts = prefix >= 31 ? (prefix === 32 ? 1 : 2) : Math.pow(2, 32 - prefix) - 2;
-      document.getElementById("subnetOut").innerHTML = `
-        <div>Subnetzmaske:</div><div>${intToIp(mask)} (/${prefix})</div>
-        <div>Netzwerkadresse:</div><div>${intToIp(net)}</div>
-        <div>Erster Host:</div><div>${prefix >= 31 ? intToIp(net) : intToIp(net + 1)}</div>
-        <div>Letzter Host:</div><div>${prefix >= 31 ? intToIp(bcast) : intToIp(bcast - 1)}</div>
-        <div>Broadcast:</div><div>${intToIp(bcast)}</div>
-        <div>Nutzbare Hosts:</div><div>${hosts}</div>
+
+      const noSci = cleanExpr.replace(/\b\d+(?:\.\d+)?[eE][+-]?\d+\b/g, "");
+      if (/[&|]|<<|>>/.test(noSci) || /[A-F]/.test(noSci)) {
+        const bRes = evalBitwiseExpr(cleanExpr);
+        if (bRes !== null) {
+          const resStr = bRes.toString();
+          appState.displayValue = resStr;
+          appState.formulaDisplay = appState.formulaExpression + " =";
+          addHistory(appState.formulaExpression, resStr);
+          appState.formulaExpression = resStr;
+        } else {
+          appState.displayValue = "Syntaxfehler";
+        }
+        appState.hasEvaluatedResult = true;
+        appState.isTypingNewNumber = true;
+        syncDisplay();
+        return;
+      }
+
+      const res = appState.useOrderOfOps ? evalMathExpr(cleanExpr) : evalSequential(cleanExpr);
+      if (res !== null && Number.isFinite(res)) {
+        const fRes = formatResult(res);
+        appState.displayValue = fRes;
+        appState.formulaDisplay = appState.formulaExpression + " =";
+        addHistory(appState.formulaExpression, fRes);
+        appState.formulaExpression = String(res);
+      } else {
+        appState.displayValue = "Syntaxfehler";
+      }
+      appState.hasEvaluatedResult = true;
+      appState.isTypingNewNumber = true;
+      syncDisplay();
+    }
+
+    function applySciFunc(fn) {
+      const val = parseGermanFloat(appState.displayValue);
+      if (isNaN(val)) return;
+      const toRad = appState.angleMode === "DEG" ? Math.PI / 180 : (appState.angleMode === "GON" ? Math.PI / 200 : 1);
+      const fromRad = appState.angleMode === "DEG" ? 180 / Math.PI : (appState.angleMode === "GON" ? 200 / Math.PI : 1);
+      let res = NaN;
+      if (fn === "sin") res = Math.sin(val * toRad);
+      else if (fn === "cos") res = Math.cos(val * toRad);
+      else if (fn === "tan") res = Math.tan(val * toRad);
+      else if (fn === "asin") res = (val >= -1 && val <= 1) ? Math.asin(val) * fromRad : NaN;
+      else if (fn === "acos") res = (val >= -1 && val <= 1) ? Math.acos(val) * fromRad : NaN;
+      else if (fn === "atan") res = Math.atan(val) * fromRad;
+      else if (fn === "sqrt") res = val >= 0 ? Math.sqrt(val) : NaN;
+      else if (fn === "square") res = val * val;
+      else if (fn === "ln") res = val > 0 ? Math.log(val) : NaN;
+      else if (fn === "log10") res = val > 0 ? Math.log10(val) : NaN;
+      else if (fn === "log2") res = val > 0 ? Math.log2(val) : NaN;
+      else if (fn === "exp") res = Math.exp(val);
+      else if (fn === "factorial") {
+        if (val >= 0 && val <= 170 && Number.isInteger(val)) {
+          res = 1;
+          for (let i = 2; i <= val; i++) res *= i;
+        }
+      }
+      if (!Number.isFinite(res)) {
+        appState.displayValue = "Ungültiger Wert";
+      } else {
+        const exprStr = `${fn}(${formatResult(val)})`;
+        const resStr = formatResult(res);
+        appState.formulaDisplay = exprStr + " =";
+        appState.displayValue = resStr;
+        appState.formulaExpression = String(res);
+        addHistory(exprStr, resStr);
+      }
+      appState.hasEvaluatedResult = true;
+      appState.isTypingNewNumber = true;
+      syncDisplay();
+    }
+
+    function applyReciprocal() {
+      const val = parseGermanFloat(appState.displayValue);
+      if (!val) { appState.displayValue = "Division durch 0"; syncDisplay(); return; }
+      const res = 1 / val;
+      appState.formulaDisplay = `1/(${formatResult(val)}) =`;
+      appState.displayValue = formatResult(res);
+      appState.formulaExpression = String(res);
+      appState.hasEvaluatedResult = true;
+      appState.isTypingNewNumber = true;
+      syncDisplay();
+    }
+
+    function swapOperands() {
+      const tokens = appState.formulaExpression.split(/\s+/).filter(Boolean);
+      const numIdxs = tokens.map((t, i) => (!isNaN(Number(t.replace(",", "."))) ? i : -1)).filter(i => i !== -1);
+      if (numIdxs.length < 2) return;
+      const a = numIdxs[numIdxs.length - 2];
+      const b = numIdxs[numIdxs.length - 1];
+      [tokens[a], tokens[b]] = [tokens[b], tokens[a]];
+      appState.formulaExpression = tokens.join(" ");
+      appState.formulaDisplay = appState.formulaExpression;
+      appState.displayValue = formatResult(Number(tokens[b].replace(",", ".")));
+      appState.hasEvaluatedResult = false;
+      appState.isTypingNewNumber = true;
+      syncDisplay();
+    }
+
+    function genRandomFloat() {
+      const r = formatResult(Math.random());
+      appState.displayValue = r; appState.formulaExpression = r; appState.isTypingNewNumber = true; syncDisplay();
+    }
+    function genRandom100() {
+      const r = String(Math.floor(Math.random() * 100) + 1);
+      appState.displayValue = r; appState.formulaExpression = r; appState.isTypingNewNumber = true; syncDisplay();
+    }
+    function genDiceRoll() {
+      let r = "";
+      if (appState.diceSides === 0) {
+        const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        r = abc[Math.floor(Math.random() * abc.length)];
+      } else {
+        r = String(Math.floor(Math.random() * appState.diceSides) + 1);
+      }
+      appState.displayValue = r; appState.formulaExpression = r; appState.isTypingNewNumber = true; syncDisplay();
+    }
+
+    function trigger42Fact() {
+      const fact = NERD_FACTS[Math.floor(Math.random() * NERD_FACTS.length)];
+      openModal("42 – Die Antwort auf ALLES", `<p style="line-height:1.5;">${fact}</p>`);
+    }
+
+    function memClear() { appState.memoryValue = 0; appState.hasMemory = false; syncDisplay(); }
+    function memAdd() {
+      const v = parseGermanFloat(appState.displayValue);
+      if (Number.isFinite(v)) { appState.memoryValue += v; appState.hasMemory = true; appState.isTypingNewNumber = true; syncDisplay(); }
+    }
+    function memSub() {
+      const v = parseGermanFloat(appState.displayValue);
+      if (Number.isFinite(v)) { appState.memoryValue -= v; appState.hasMemory = true; appState.isTypingNewNumber = true; syncDisplay(); }
+    }
+    function memRecall() {
+      if (!appState.hasMemory) return;
+      appState.displayValue = formatResult(appState.memoryValue);
+      appState.formulaExpression = String(appState.memoryValue);
+      appState.formulaDisplay = appState.formulaExpression;
+      appState.isTypingNewNumber = true;
+      syncDisplay();
+    }
+
+    function addHistory(expression, result) {
+      const last = calcHistory[calcHistory.length - 1];
+      if (last && last.expression === expression && last.result === result) return;
+      calcHistory.push({ expression, result });
+      if (calcHistory.length > 100) calcHistory = calcHistory.slice(-100);
+      saveAppPersistence();
+    }
+    function updateHistoryBadge() {
+      document.getElementById("histCountBadge").textContent = calcHistory.length;
+    }
+
+    /* ==========================================================================
+       4. BASE / HEX, ASCII/UNICODE & CRYPTO
+       ========================================================================== */
+    function describeUnicodeChar(code) {
+      if (code < 0 || code > 0x10FFFF) return "Außerhalb Unicode-Bereich";
+      const ctrl = {
+        0:"NUL",1:"SOH",2:"STX",3:"ETX",4:"EOT",5:"ENQ",6:"ACK",7:"BEL",8:"BS",9:"TAB",
+        10:"LF",11:"VT",12:"FF",13:"CR",14:"SO",15:"SI",27:"ESC",32:"SPACE",127:"DEL"
+      };
+      if (ctrl[code]) return `ASCII Steuerzeichen: [${ctrl[code]}]`;
+      if (code >= 1 && code <= 31) return `ASCII Steuerzeichen (Dec ${code})`;
+      if (code >= 128 && code <= 159) return `Unicode Steuerzeichen (U+${code.toString(16).toUpperCase().padStart(4,"0")})`;
+      try {
+        const ch = String.fromCodePoint(code);
+        return code <= 126
+          ? `ASCII: '${ch}' (Dec ${code})`
+          : `Unicode: '${ch}' (U+${code.toString(16).toUpperCase().padStart(4,"0")})`;
+      } catch {
+        return "Ungültiger Codepoint";
+      }
+    }
+
+    function updateBaseConversions() {
+      const out = document.getElementById("baseConvOut");
+      const raw = appState.displayValue.replace(",", ".").trim();
+      let big = null;
+      if (/^-?\d+$/.test(raw)) big = BigInt(raw);
+      else if (/^(0x)?[0-9a-f]+$/i.test(raw)) big = BigInt("0x" + raw.replace(/^0x/i, ""));
+
+      if (big === null) {
+        out.innerHTML = `<div>Status:</div><div>Warte auf gültige Ganzzahl...</div>`;
+        return;
+      }
+      const unsigned = BigInt.asUintN(64, big);
+      const numVal = Number(big);
+      const charInfo = (big >= 0n && big <= 0x10FFFFn) ? describeUnicodeChar(numVal) : "Außerhalb Unicode-Bereich";
+      out.innerHTML = `
+        <div>DEC:</div><div>${big.toString(10)}</div>
+        <div>HEX:</div><div>0x${unsigned.toString(16).toUpperCase()}</div>
+        <div>OCT:</div><div>0o${unsigned.toString(8)}</div>
+        <div>BIN:</div><div>0b${unsigned.toString(2)}</div>
+        <div>Zeichen:</div><div style="color:var(--green);">${charInfo}</div>
       `;
     }
 
-    async function runCrypto() {
-      const txt = document.getElementById("cryptoIn").value;
-      const b64 = btoa(unescape(encodeURIComponent(txt)));
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
-      const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-      document.getElementById("cryptoOut").innerHTML = `
-        <div>Base64:</div><div style="word-break:break-all">${b64}</div>
-        <div>SHA-256:</div><div style="word-break:break-all">${hex}</div>
+    function updateReverseChar() {
+      const txt = document.getElementById("reverseCharIn").value;
+      const out = document.getElementById("reverseCharOut");
+      if (!txt) { out.textContent = "Zeichen eingeben (z.B. A, €, 🚀)"; return; }
+      const cp = txt.codePointAt(0);
+      out.innerHTML = `DEC: <strong>${cp}</strong> | HEX: <strong>0x${cp.toString(16).toUpperCase()}</strong> (U+${cp.toString(16).toUpperCase().padStart(4,"0")})<br>BIN: 0b${cp.toString(2)}`;
+    }
+
+    function doBase64Encode() {
+      const el = document.getElementById("cryptoInput");
+      document.getElementById("cryptoErr").textContent = "";
+      el.value = btoa(unescape(encodeURIComponent(el.value)));
+      updateCryptoHashes();
+    }
+
+    function doBase64Decode() {
+      const el = document.getElementById("cryptoInput");
+      try {
+        el.value = decodeURIComponent(escape(atob(el.value.trim())));
+        document.getElementById("cryptoErr").textContent = "";
+        updateCryptoHashes();
+      } catch {
+        document.getElementById("cryptoErr").textContent = "Kein gültiges Base64 / UTF-8.";
+      }
+    }
+
+    // Pure JS MD5 for parity with BaseCalculator.swift
+    function md5Hex(str) {
+      const utf8 = unescape(encodeURIComponent(str));
+      const n = utf8.length;
+      const words = [];
+      for (let i = 0; i < n; i++) words[i >> 2] |= utf8.charCodeAt(i) << ((i % 4) * 8);
+      words[n >> 2] |= 0x80 << ((n % 4) * 8);
+      words[(((n + 8) >> 6) << 4) + 14] = n * 8;
+      let a = 1732584193, b = -271733879, c = -1732584194, d = 271733878;
+      const s = [7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+      const K = Array.from({length: 64}, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) | 0);
+      const add = (x, y) => (x + y) | 0;
+      const rol = (x, c) => (x << c) | (x >>> (32 - c));
+      for (let i = 0; i < words.length; i += 16) {
+        let [aa, bb, cc, dd] = [a, b, c, d];
+        for (let j = 0; j < 64; j++) {
+          let f, g;
+          if (j < 16) { f = (b & c) | (~b & d); g = j; }
+          else if (j < 32) { f = (d & b) | (~d & c); g = (5 * j + 1) % 16; }
+          else if (j < 48) { f = b ^ c ^ d; g = (3 * j + 5) % 16; }
+          else { f = c ^ (b | ~d); g = (7 * j) % 16; }
+          const tmp = d; d = c; c = b;
+          b = add(b, rol(add(add(a, f), add(K[j], words[i + g] | 0)), s[j]));
+          a = tmp;
+        }
+        a = add(a, aa); b = add(b, bb); c = add(c, cc); d = add(d, dd);
+      }
+      return [a, b, c, d].map(x => [0,8,16,24].map(sh => ((x >>> sh) & 255).toString(16).padStart(2, "0")).join("")).join("");
+    }
+
+    async function updateCryptoHashes() {
+      const txt = document.getElementById("cryptoInput").value;
+      const out = document.getElementById("cryptoHashesOut");
+      const md5 = md5Hex(txt);
+      if (window.crypto && crypto.subtle) {
+        const enc = new TextEncoder().encode(txt);
+        const [b256, b512] = await Promise.all([
+          crypto.subtle.digest("SHA-256", enc),
+          crypto.subtle.digest("SHA-512", enc)
+        ]);
+        const h256 = [...new Uint8Array(b256)].map(b => b.toString(16).padStart(2, "0")).join("");
+        const h512 = [...new Uint8Array(b512)].map(b => b.toString(16).padStart(2, "0")).join("");
+        out.innerHTML = `
+          <div>MD5:</div><div>${md5}</div>
+          <div>SHA-256:</div><div style="color:var(--green);">${h256}</div>
+          <div>SHA-512:</div><div>${h512}</div>
+        `;
+      } else {
+        out.innerHTML = `<div>MD5:</div><div>${md5}</div>`;
+      }
+    }
+
+    /* ==========================================================================
+       5. EINHEITEN- & WÄHRUNGSRECHNER (UnitCalculator.swift)
+       ========================================================================== */
+    const UNIT_DATA = {
+      "Zeit": {
+        "Nanosekunde (ns)": 1e-9, "Mikrosekunde (µs)": 1e-6, "Millisekunde (ms)": 1e-3,
+        "Sekunde (s)": 1, "Minute (min)": 60, "Stunde (h)": 3600, "Tag (d)": 86400,
+        "Woche (w)": 604800, "Jahr (a, 365 d)": 31536000, "Jahr (a, 365,25 d)": 31557600
+      },
+      "Länge": {
+        "Millimeter (mm)": 0.001, "Zentimeter (cm)": 0.01, "Dezimeter (dm)": 0.1,
+        "Meter (m)": 1, "Kilometer (km)": 1000, "Zoll / Inch (in)": 0.0254,
+        "Fuß / Feet (ft)": 0.3048, "Yard (yd)": 0.9144, "Meilen (mi)": 1609.344, "Seemeile (nmi)": 1852
+      },
+      "Gewicht": {
+        "Milligramm (mg)": 0.001, "Gramm (g)": 1, "Kilogramm (kg)": 1000,
+        "Tonne (t)": 1000000, "Unze (oz)": 28.3495, "Pfund (lb)": 453.592
+      },
+      "Temperatur": { "Grad Celsius (°C)": 1, "Grad Fahrenheit (°F)": 1, "Kelvin (K)": 1 },
+      "Datenrate": {
+        "Bit/s (bps)": 1, "Kbit/s (Kbps)": 1e3, "Mbit/s (Mbps)": 1e6, "Gbit/s (Gbps)": 1e9,
+        "Tbit/s (Tbps)": 1e12, "Megabyte/s (MB/s)": 8e6, "Gigabyte/s (GB/s)": 8e9
+      },
+      "Speicher": {
+        "Bit (bit)": 0.125, "Byte (B)": 1, "Kilobyte (KB)": 1e3, "Megabyte (MB)": 1e6,
+        "Gigabyte (GB)": 1e9, "Terabyte (TB)": 1e12, "Petabyte (PB)": 1e15,
+        "Kibibyte (KiB)": 1024, "Mebibyte (MiB)": 1024**2, "Gibibyte (GiB)": 1024**3, "Tebibyte (TiB)": 1024**4
+      },
+      "Währung": {
+        "EUR (€)": 1.0, "USD ($)": 1.08, "GBP (£)": 0.85, "CHF (Fr.)": 0.95,
+        "CNY (¥ - China)": 7.85, "JPY (¥ - Japan)": 162.5, "PLN (zł)": 4.32,
+        "CZK (Kč)": 25.20, "DKK (kr.)": 7.46, "DEM (DM - historisch)": 1.95583,
+        "DDR (Mark der DDR - historisch)": 3.91166
+      }
+    };
+
+    function onUnitCategoryChange() {
+      const cat = document.getElementById("unitCategory").value;
+      document.getElementById("currencyLiveBar").classList.toggle("hidden", cat !== "Währung");
+      const units = Object.keys(UNIT_DATA[cat]);
+      const fromSel = document.getElementById("unitFrom");
+      const toSel = document.getElementById("unitTo");
+      fromSel.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join("");
+      toSel.innerHTML = units.map(u => `<option value="${u}">${u}</option>`).join("");
+      if (units.length > 1) toSel.selectedIndex = 1;
+      computeUnitConversion();
+    }
+
+    function swapUnits() {
+      const f = document.getElementById("unitFrom");
+      const t = document.getElementById("unitTo");
+      [f.value, t.value] = [t.value, f.value];
+      computeUnitConversion();
+    }
+
+    function computeUnitConversion() {
+      const cat = document.getElementById("unitCategory").value;
+      const val = parseGermanFloat(document.getElementById("unitInputVal").value);
+      const from = document.getElementById("unitFrom").value;
+      const to = document.getElementById("unitTo").value;
+      const out = document.getElementById("unitResultOut");
+      if (isNaN(val)) { out.textContent = "0"; return; }
+
+      let res = 0;
+      if (cat === "Temperatur") {
+        let c = val;
+        if (from.includes("°F")) c = (val - 32) * 5 / 9;
+        else if (from.includes("K")) c = val - 273.15;
+        res = c;
+        if (to.includes("°F")) res = c * 9 / 5 + 32;
+        else if (to.includes("K")) res = c + 273.15;
+        out.textContent = res.toFixed(2).replace(".", ",") + " " + to;
+        return;
+      }
+      if (cat === "Währung") {
+        const rFrom = UNIT_DATA["Währung"][from];
+        const rTo = UNIT_DATA["Währung"][to];
+        res = (val / rFrom) * rTo;
+        out.textContent = res.toFixed(2).replace(".", ",") + " " + to;
+        return;
+      }
+      const map = UNIT_DATA[cat];
+      res = (val * map[from]) / map[to];
+      let formatted = res === 0 ? "0" : (Math.abs(res) < 1e-5 || Math.abs(res) >= 1e12
+        ? res.toExponential(6).replace(".", ",")
+        : res.toLocaleString("de-DE", { maximumFractionDigits: 8 }));
+      out.textContent = formatted + " " + to;
+    }
+
+    async function fetchLiveRates() {
+      const lbl = document.getElementById("rateStatusLabel");
+      lbl.textContent = "Lade Kurse...";
+      try {
+        const resp = await fetch("https://open.er-api.com/v6/latest/EUR");
+        const data = await resp.json();
+        if (data && data.rates) {
+          for (const key of Object.keys(UNIT_DATA["Währung"])) {
+            const code = key.slice(0, 3);
+            if (code !== "DEM" && code !== "DDR" && data.rates[code]) {
+              UNIT_DATA["Währung"][key] = data.rates[code];
+            }
+          }
+          lbl.textContent = "Stand: " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+          lbl.style.color = "var(--green)";
+          computeUnitConversion();
+        }
+      } catch {
+        lbl.textContent = "Fehler – Fallback aktiv";
+        lbl.style.color = "var(--accent)";
+      }
+    }
+
+    /* ==========================================================================
+       6. SUBNETZ (v4), FLSM, VLSM & OVERLAP (SubnetCalculator.swift)
+       ========================================================================== */
+    let vlsmRequirements = [
+      { name: "Verwaltung", hosts: 50 },
+      { name: "Schulung", hosts: 20 },
+      { name: "Server", hosts: 5 },
+      { name: "PtP-Link", hosts: 2 }
+    ];
+    let overlapEntries = [
+      { label: "LAN-A", cidr: "192.168.10.0/25" },
+      { label: "LAN-B", cidr: "192.168.10.128/26" }
+    ];
+    let lastFlsmSubnets = [];
+    let lastVlsmSubnets = [];
+
+    function ipToUint32(ip) {
+      const parts = ip.trim().split(".");
+      if (parts.length !== 4) return null;
+      let acc = 0;
+      for (const p of parts) {
+        if (!/^\d+$/.test(p)) return null;
+        const n = Number(p);
+        if (n < 0 || n > 255) return null;
+        acc = (acc * 256) + n;
+      }
+      return acc >>> 0;
+    }
+
+    function uint32ToIp(n) {
+      return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
+    }
+
+    function maskForCidr(cidr) {
+      return cidr === 0 ? 0 : (0xFFFFFFFF << (32 - cidr)) >>> 0;
+    }
+
+    function calcSingleSubnetObj(ipStr, cidr, name = "Netzwerk") {
+      const ip = ipToUint32(ipStr);
+      if (ip === null || cidr < 0 || cidr > 32) return null;
+      const mask = maskForCidr(cidr);
+      const wildcard = (~mask) >>> 0;
+      const net = (ip & mask) >>> 0;
+      const bcast = (net | wildcard) >>> 0;
+      const total = Math.pow(2, 32 - cidr);
+      const usable = cidr === 32 ? 1 : (cidr === 31 ? 2 : Math.max(0, total - 2));
+      const first = cidr >= 31 ? net : (net + 1) >>> 0;
+      const last = cidr >= 31 ? bcast : (bcast - 1) >>> 0;
+      return {
+        name, networkAddress: uint32ToIp(net), netmask: uint32ToIp(mask),
+        wildcard: uint32ToIp(wildcard), broadcastAddress: uint32ToIp(bcast),
+        firstHost: uint32ToIp(first), lastHost: uint32ToIp(last),
+        totalHosts: total, usableHosts: usable, cidr
+      };
+    }
+
+    function setSubnetTab(idx, btn) {
+      [0, 1, 2].forEach(i => document.getElementById("subnet-tab-" + i).classList.toggle("hidden", i !== idx));
+      btn.parentElement.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function runSubnetCalc() {
+      const ip = document.getElementById("subIpIn").value;
+      const cidr = Number(document.getElementById("subCidrIn").value);
+      const singleOut = document.getElementById("subSingleOut");
+      const flsmOut = document.getElementById("flsmOut");
+      const res = calcSingleSubnetObj(ip, cidr);
+      if (!res) {
+        singleOut.innerHTML = `<div style="color:var(--red);">Fehler</div><div>Ungültige IPv4-Adresse</div>`;
+        flsmOut.innerHTML = "";
+        return;
+      }
+      singleOut.innerHTML = `
+        <div>Netz-ID:</div><div>${res.networkAddress}/${res.cidr}</div>
+        <div>Subnetzmaske:</div><div>${res.netmask}</div>
+        <div>Wildcard-Maske:</div><div>${res.wildcard}</div>
+        <div>Broadcast:</div><div>${res.broadcastAddress}</div>
+        <div>Host-Bereich:</div><div>${res.firstHost} – ${res.lastHost}</div>
+        <div>Nutzbare Hosts:</div><div>${res.usableHosts.toLocaleString("de-DE")}</div>
+      `;
+
+      const desired = Math.max(2, Number(document.getElementById("flsmCountIn").value) || 2);
+      let extraBits = 0;
+      while ((1 << extraBits) < desired) extraBits++;
+      const newCidr = cidr + extraBits;
+      if (newCidr > 30) {
+        lastFlsmSubnets = [];
+        flsmOut.innerHTML = `<div class="badge badge-red">Für ${desired} Subnetze werden /${newCidr} benötigt – zu wenig Hostbits in /${cidr}.</div>`;
+        return;
+      }
+      const actualCount = 1 << extraBits;
+      const blockSize = Math.pow(2, 32 - newCidr);
+      const baseNet = ipToUint32(res.networkAddress);
+      lastFlsmSubnets = [];
+      let html = `<p style="font-size:0.78rem; color:var(--muted); margin-bottom:0.5rem;">Erzeugt ${actualCount} gleich große Teilnetze (/${newCidr}):</p>`;
+      for (let i = 0; i < Math.min(actualCount, 64); i++) {
+        const sub = calcSingleSubnetObj(uint32ToIp((baseNet + i * blockSize) >>> 0), newCidr, `Subnetz ${i + 1}`);
+        lastFlsmSubnets.push(sub);
+        html += renderSubnetCard(sub);
+      }
+      flsmOut.innerHTML = html;
+    }
+
+    function renderSubnetCard(s) {
+      return `
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:0.55rem 0.75rem; margin-bottom:0.4rem; font-family:monospace; font-size:0.8rem;">
+          <div style="display:flex; justify-content:space-between;">
+            <strong style="color:var(--accent-2);">${s.name}</strong>
+            <strong>${s.networkAddress}/${s.cidr}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; color:var(--muted); font-size:0.74rem; margin-top:0.2rem;">
+            <span>Bereich: ${s.firstHost} – ${s.lastHost}</span>
+            <span>${s.usableHosts} Hosts</span>
+          </div>
+        </div>
       `;
     }
-    calcSubnet();
-    runCrypto();
+
+    function addVlsmReq() {
+      const name = document.getElementById("vlsmNewName").value.trim() || `Netz ${vlsmRequirements.length + 1}`;
+      const hosts = Number(document.getElementById("vlsmNewHosts").value);
+      if (!hosts || hosts < 1) return;
+      vlsmRequirements.push({ name, hosts });
+      document.getElementById("vlsmNewName").value = "";
+      document.getElementById("vlsmNewHosts").value = "";
+      runVlsmCalc();
+    }
+
+    function removeVlsmReq(idx) {
+      vlsmRequirements.splice(idx, 1);
+      runVlsmCalc();
+    }
+
+    function runVlsmCalc() {
+      const listEl = document.getElementById("vlsmReqList");
+      listEl.innerHTML = vlsmRequirements.map((r, i) => `
+        <div class="flex-row" style="justify-content:space-between; background:var(--bg); padding:0.35rem 0.6rem; border-radius:6px; margin-bottom:0.3rem; font-family:monospace; font-size:0.8rem;">
+          <span>${r.name} (${r.hosts} Hosts)</span>
+          <button class="btn btn-danger" style="padding:0.15rem 0.45rem; font-size:0.72rem;" onclick="removeVlsmReq(${i})">✕</button>
+        </div>
+      `).join("");
+
+      const rawIp = ipToUint32(document.getElementById("vlsmIpIn").value);
+      const baseCidr = Number(document.getElementById("vlsmCidrIn").value);
+      const sumEl = document.getElementById("vlsmSummary");
+      const outEl = document.getElementById("vlsmOut");
+      if (rawIp === null) { outEl.innerHTML = `<div class="badge badge-red">Ungültige Basis-IP</div>`; return; }
+
+      const baseMask = maskForCidr(baseCidr);
+      const baseNet = (rawIp & baseMask) >>> 0;
+      const baseBcast = (baseNet | (~baseMask >>> 0)) >>> 0;
+      const baseTotal = Math.pow(2, 32 - baseCidr);
+
+      const sorted = [...vlsmRequirements].sort((a, b) => b.hosts - a.hosts);
+      let cursor = baseNet;
+      let usedSum = 0;
+      lastVlsmSubnets = [];
+      let err = null;
+
+      for (const req of sorted) {
+        const needed = req.hosts + 2;
+        let hostBits = 2;
+        while (Math.pow(2, hostBits) < needed) hostBits++;
+        const reqCidr = 32 - hostBits;
+        if (reqCidr < baseCidr) {
+          err = `Teilnetz '${req.name}' (${req.hosts} Hosts → /${reqCidr}) ist größer als Basisnetz ${uint32ToIp(baseNet)}/${baseCidr}!`;
+          break;
+        }
+        const blockSize = Math.pow(2, hostBits);
+        const alignedStart = Math.ceil(cursor / blockSize) * blockSize;
+        const blockEnd = alignedStart + blockSize - 1;
+        if (blockEnd > baseBcast) {
+          err = `Adressraum-Überlauf bei '${req.name}': Basisnetz endet bei ${uint32ToIp(baseBcast)}!`;
+          break;
+        }
+        const sub = calcSingleSubnetObj(uint32ToIp(alignedStart >>> 0), reqCidr, req.name);
+        lastVlsmSubnets.push(sub);
+        usedSum += sub.totalHosts;
+        cursor = blockEnd + 1;
+      }
+
+      sumEl.textContent = `Basis: ${uint32ToIp(baseNet)}/${baseCidr} | Belegt: ${usedSum} / ${baseTotal} Adressen (Frei: ${Math.max(0, baseTotal - usedSum)})`;
+      outEl.innerHTML = (err ? `<div class="badge badge-red" style="margin-bottom:0.5rem;">${err}</div>` : "")
+        + lastVlsmSubnets.map(renderSubnetCard).join("");
+    }
+
+    function runIpCheck() {
+      const ip = ipToUint32(document.getElementById("checkIpIn").value);
+      const parts = document.getElementById("checkNetIn").value.trim().split("/");
+      const netIp = ipToUint32(parts[0] || "");
+      const cidr = Number(parts[1]);
+      const out = document.getElementById("checkIpOut");
+      if (ip === null || netIp === null || isNaN(cidr) || cidr < 0 || cidr > 32) {
+        out.innerHTML = `<span style="color:var(--muted); font-size:0.8rem;">Bitte gültige IPv4 und Subnetz (IP/CIDR) eingeben.</span>`;
+        return;
+      }
+      const mask = maskForCidr(cidr);
+      const inside = ((ip & mask) >>> 0) === ((netIp & mask) >>> 0);
+      out.innerHTML = inside
+        ? `<span class="badge badge-green">✓ IP liegt IM Subnetz ${parts[0]}/${cidr}</span>`
+        : `<span class="badge badge-red">✕ IP liegt NICHT im Subnetz ${parts[0]}/${cidr}</span>`;
+    }
+
+    function addOverlapEntry() {
+      const label = document.getElementById("ovLabelIn").value.trim() || `Netz ${overlapEntries.length + 1}`;
+      const cidr = document.getElementById("ovCidrIn").value.trim();
+      if (!cidr) return;
+      overlapEntries.push({ label, cidr });
+      document.getElementById("ovLabelIn").value = "";
+      document.getElementById("ovCidrIn").value = "";
+      renderOverlapCheck();
+    }
+
+    function removeOverlapEntry(idx) {
+      overlapEntries.splice(idx, 1);
+      renderOverlapCheck();
+    }
+
+    function renderOverlapCheck() {
+      document.getElementById("ovList").innerHTML = overlapEntries.map((item, i) => `
+        <div class="flex-row" style="justify-content:space-between; background:var(--bg); padding:0.35rem 0.6rem; border-radius:6px; margin-bottom:0.3rem; font-family:monospace; font-size:0.8rem;">
+          <span>${item.label}: ${item.cidr}</span>
+          <button class="btn btn-danger" style="padding:0.15rem 0.45rem; font-size:0.72rem;" onclick="removeOverlapEntry(${i})">✕</button>
+        </div>
+      `).join("");
+
+      const parsed = [];
+      const warnings = [];
+      for (const e of overlapEntries) {
+        const [ipS, cS] = e.cidr.split("/");
+        const ip = ipToUint32(ipS || "");
+        const c = Number(cS);
+        if (ip === null || isNaN(c) || c < 0 || c > 32) {
+          warnings.push(`⚠️ Ungültiges Format bei '${e.label}': ${e.cidr}`);
+          continue;
+        }
+        const mask = maskForCidr(c);
+        const start = (ip & mask) >>> 0;
+        const end = (start | (~mask >>> 0)) >>> 0;
+        if (ip !== start) {
+          warnings.push(`⚠️ '${e.label}' (${e.cidr}) ist keine saubere Netz-ID (korrekt wäre ${uint32ToIp(start)}/${c}).`);
+        }
+        parsed.push({ label: e.label, cidr: e.cidr, start, end });
+      }
+      for (let i = 0; i < parsed.length; i++) {
+        for (let j = i + 1; j < parsed.length; j++) {
+          if (parsed[i].start <= parsed[j].end && parsed[j].start <= parsed[i].end) {
+            warnings.push(`🚨 Überlappung: '${parsed[i].label}' (${parsed[i].cidr}) und '${parsed[j].label}' (${parsed[j].cidr}) überschneiden sich!`);
+          }
+        }
+      }
+      document.getElementById("ovWarnings").innerHTML = warnings.length
+        ? warnings.map(w => `<div class="badge badge-red" style="display:block; margin-bottom:0.3rem;">${w}</div>`).join("")
+        : `<div class="badge badge-green">✓ Keine Überlappungen oder Ausrichtungsfehler erkannt.</div>`;
+    }
+
+    function exportSubnetPlan(type) {
+      const list = type === "flsm" ? lastFlsmSubnets : lastVlsmSubnets;
+      if (!list.length) return;
+      let md = `### ${type.toUpperCase()}-Netzplan\n\n| Teilnetz | Netz-ID | Subnetzmaske | Nutzbarer Hostbereich | Broadcast | Hosts |\n| --- | --- | --- | --- | --- | --- |\n`;
+      list.forEach(s => {
+        md += `| ${s.name} | \`${s.networkAddress}/${s.cidr}\` | \`${s.netmask}\` | \`${s.firstHost}\` – \`${s.lastHost}\` | \`${s.broadcastAddress}\` | ${s.usableHosts} |\n`;
+      });
+      let cisco = `\n! Cisco IOS Interface-Konfiguration\n`;
+      list.forEach((s, idx) => {
+        cisco += `interface GigabitEthernet0/${idx}\n description ${s.name}\n ip address ${s.firstHost} ${s.netmask}\n no shutdown\n!\n`;
+      });
+      const full = md + cisco;
+      openModal("Netzplan & Cisco IOS Export", `<textarea rows="14" readonly>${full}</textarea><button class="btn btn-primary" onclick="navigator.clipboard?.writeText(this.previousElementSibling.value)">In Zwischenablage kopieren</button>`);
+    }
+
+    /* ==========================================================================
+       7. IPv6 CALCULATOR (IPv6Calculator.swift)
+       ========================================================================== */
+    function parseIpv6Blocks(ip) {
+      const clean = ip.trim().toLowerCase();
+      if (!clean) return null;
+      const dcParts = clean.split("::");
+      if (dcParts.length > 2) return null;
+      let allStrs = [];
+      if (dcParts.length === 2) {
+        const left = dcParts[0] ? dcParts[0].split(":") : [];
+        const right = dcParts[1] ? dcParts[1].split(":") : [];
+        const missing = 8 - (left.length + right.length);
+        if (missing < 1) return null;
+        allStrs = [...left, ...Array(missing).fill("0"), ...right];
+      } else {
+        allStrs = clean.split(":");
+        if (allStrs.length !== 8) return null;
+      }
+      const blocks = [];
+      for (const part of allStrs) {
+        if (!/^[0-9a-f]{1,4}$/.test(part)) return null;
+        blocks.push(parseInt(part, 16));
+      }
+      return blocks;
+    }
+
+    function compressIpv6Blocks(blocks) {
+      let bestStart = -1, bestLen = 0, curStart = -1, curLen = 0;
+      for (let i = 0; i < 8; i++) {
+        if (blocks[i] === 0) {
+          if (curStart === -1) curStart = i;
+          curLen++;
+          if (curLen > bestLen) { bestLen = curLen; bestStart = curStart; }
+        } else { curStart = -1; curLen = 0; }
+      }
+      if (bestLen >= 2) {
+        const left = blocks.slice(0, bestStart).map(b => b.toString(16)).join(":");
+        const right = blocks.slice(bestStart + bestLen).map(b => b.toString(16)).join(":");
+        return `${left}::${right}`;
+      }
+      return blocks.map(b => b.toString(16)).join(":");
+    }
+
+    function maskIpv6Blocks(blocks, prefix) {
+      return blocks.map((blk, i) => {
+        const startBit = i * 16;
+        if (prefix <= startBit) return 0;
+        if (prefix >= startBit + 16) return blk;
+        const keep = prefix - startBit;
+        const mask = (0xFFFF << (16 - keep)) & 0xFFFF;
+        return blk & mask;
+      });
+    }
+
+    function classifyIpv6(b) {
+      if (b.slice(0, 7).every(x => x === 0) && b[7] === 1) return "Loopback (::1)";
+      if (b.every(x => x === 0)) return "Unspezifiziert (::)";
+      if ((b[0] & 0xFFC0) === 0xFE80) return "Link-Local Unicast (fe80::/10)";
+      if ((b[0] & 0xFE00) === 0xFC00) return "Unique Local Address / ULA (fc00::/7)";
+      if ((b[0] & 0xFF00) === 0xFF00) return "Multicast (ff00::/8)";
+      if (b[0] === 0x2001 && b[1] === 0x0DB8) return "Dokumentations-Präfix (RFC 3849)";
+      if ((b[0] & 0xE000) === 0x2000) return "Global Unicast (2000::/3)";
+      return "Reservierter / Sonstiger Bereich";
+    }
+
+    function runIpv6Calc() {
+      const addr = document.getElementById("ipv6AddrIn").value;
+      const prefix = Number(document.getElementById("ipv6PrefixIn").value);
+      const splitCount = Math.max(2, Math.min(64, Number(document.getElementById("ipv6SplitIn").value) || 2));
+      const card = document.getElementById("ipv6OutCard");
+      const blocks = parseIpv6Blocks(addr);
+      if (!blocks) {
+        card.innerHTML = `<div class="badge badge-red">Ungültige IPv6-Adresse</div>`;
+        return;
+      }
+      const expanded = blocks.map(b => b.toString(16).padStart(4, "0")).join(":");
+      const compressed = compressIpv6Blocks(blocks);
+      const netBlocks = maskIpv6Blocks(blocks, prefix);
+      const netFull = netBlocks.map(b => b.toString(16).padStart(4, "0")).join(":") + "/" + prefix;
+      const netComp = compressIpv6Blocks(netBlocks) + "/" + prefix;
+
+      let sub64 = "Subnetz kleiner als /64";
+      if (prefix === 64) sub64 = "1 (Standard /64-Netz)";
+      else if (prefix < 64) {
+        const diff = 64 - prefix;
+        sub64 = diff <= 53 ? Math.pow(2, diff).toLocaleString("de-DE") : `2^${diff}`;
+      }
+
+      const revPtr = expanded.replace(/:/g, "").split("").reverse().join(".") + ".ip6.arpa";
+
+      let extraBits = 0;
+      while ((1 << extraBits) < splitCount) extraBits++;
+      const targetPrefix = prefix + extraBits;
+      let splitHtml = "";
+      if (targetPrefix <= 128) {
+        const total = Math.min(8, 1 << extraBits);
+        splitHtml += `<h3 style="margin-top:0.8rem;">Präfix-Aufteilung (neues Präfix /${targetPrefix}, Vorschau)</h3>`;
+        for (let idx = 0; idx < total; idx++) {
+          const sub = [...netBlocks];
+          for (let bitOff = 0; bitOff < extraBits; bitOff++) {
+            if ((idx >> (extraBits - 1 - bitOff)) & 1) {
+              const gBit = prefix + bitOff;
+              const bIdx = Math.floor(gBit / 16);
+              const bitInB = 15 - (gBit % 16);
+              sub[bIdx] |= (1 << bitInB);
+            }
+          }
+          splitHtml += `<div style="font-family:monospace; font-size:0.8rem;">Block ${idx + 1}: <strong>${compressIpv6Blocks(sub)}/${targetPrefix}</strong></div>`;
+        }
+      }
+
+      card.innerHTML = `
+        <div class="kv">
+          <div>Adresstyp:</div><div>${classifyIpv6(blocks)}</div>
+          <div>Expandiert:</div><div>${expanded}</div>
+          <div>Komprimiert (RFC 5952):</div><div>${compressed}</div>
+          <div>Netzwerk-Präfix (voll):</div><div>${netFull}</div>
+          <div>Netzwerk-Präfix (kurz):</div><div>${netComp}</div>
+          <div>Mögliche /64 Subnetze:</div><div>${sub64}</div>
+          <div>Reverse DNS (PTR):</div><div style="font-size:0.75rem;">${revPtr}</div>
+        </div>
+        ${splitHtml}
+      `;
+    }
+
+    /* ==========================================================================
+       8. NETWORK DIAGNOSTIC (NetworkDiagnosticCalculator.swift)
+       ========================================================================== */
+    const OUI_DB = {
+      "001A2B":"Cisco Systems, Inc","00000C":"Cisco Systems, Inc","001B2A":"Cisco Systems, Inc","002414":"Cisco Systems, Inc",
+      "005056":"VMware, Inc.","000C29":"VMware, Inc.","001C14":"VMware, Inc.","000569":"VMware, Inc.",
+      "00155D":"Microsoft Corporation (Hyper-V)",
+      "708105":"Raspberry Pi Trading Ltd","B827EB":"Raspberry Pi Trading Ltd","DCF505":"Raspberry Pi Trading Ltd","E45F01":"Raspberry Pi Trading Ltd",
+      "001A11":"Google, Inc.","3C5AB4":"Google, Inc.",
+      "F88FCA":"Apple, Inc.","0017F2":"Apple, Inc.","001E52":"Apple, Inc.","002312":"Apple, Inc.","28CFE9":"Apple, Inc.","6854FD":"Apple, Inc.","ACBC32":"Apple, Inc.",
+      "34159E":"AVM GmbH (Fritz!Box)","001A3F":"AVM GmbH (Fritz!Box)","C42DCF":"AVM GmbH (Fritz!Box)","0024FE":"AVM GmbH (Fritz!Box)",
+      "989EE0":"Intel Corporate","001B77":"Intel Corporate","00215C":"Intel Corporate","0022FB":"Intel Corporate",
+      "0013EF":"Netgear","204E7F":"Netgear","00146C":"Netgear",
+      "001EEC":"Realtek Semiconductor"
+    };
+
+    function runMacLookup() {
+      const raw = document.getElementById("macIn").value.toUpperCase().replace(/[^0-9A-F]/g, "");
+      const out = document.getElementById("macOut");
+      if (raw.length < 6) {
+        out.innerHTML = `<span class="badge badge-red">Ungültige MAC (mind. 6 Hex-Zeichen nötig)</span>`;
+        return;
+      }
+      const prefix = raw.slice(0, 6);
+      const firstByte = parseInt(prefix.slice(0, 2), 16);
+      if ((firstByte & 0x02) !== 0) {
+        out.innerHTML = `<span class="badge badge-orange">Private / Zufällige MAC-Adresse (iOS / Android / macOS – LAA-Bit gesetzt)</span>`;
+        return;
+      }
+      const vendor = OUI_DB[prefix];
+      const fmtOui = prefix.match(/.{2}/g).join(":");
+      out.innerHTML = vendor
+        ? `<span class="badge badge-green">Hersteller: ${vendor} (OUI: ${fmtOui})</span>`
+        : `<span class="badge badge-blue">Unbekannter Hersteller (OUI: ${fmtOui})</span>`;
+    }
+
+    function runTransferCalc() {
+      const size = Number(document.getElementById("txSizeIn").value) || 0;
+      const sUnit = document.getElementById("txSizeUnit").value;
+      const bw = Number(document.getElementById("txBwIn").value) || 0;
+      const bUnit = document.getElementById("txBwUnit").value;
+      const overhead = document.getElementById("txOverhead").checked;
+      const out = document.getElementById("txTimeOut");
+      if (size <= 0 || bw <= 0) { out.textContent = "Wert eingeben"; return; }
+
+      const sizeBits = {
+        Bit: 1, Byte: 8, KB: 8e3, MB: 8e6, GB: 8e9, TB: 8e12, PB: 8e15,
+        KiB: 8 * 1024, MiB: 8 * 1024**2, GiB: 8 * 1024**3, TiB: 8 * 1024**4, PiB: 8 * 1024**5
+      };
+      const bwBps = {
+        "bit/s": 1, "kbit/s": 1e3, "Mbit/s": 1e6, "Gbit/s": 1e9, "Tbit/s": 1e12,
+        "KB/s": 8e3, "MB/s": 8e6, "GB/s": 8e9
+      };
+      const totalBits = size * sizeBits[sUnit];
+      const effBps = bw * bwBps[bUnit] * (overhead ? 0.94 : 1.0);
+      const sec = totalBits / effBps;
+      if (sec < 1) out.textContent = `${Math.round(sec * 1000)} ms`;
+      else if (sec < 60) out.textContent = `${sec.toFixed(2)} s`;
+      else if (sec < 3600) out.textContent = `${Math.floor(sec / 60)} min ${Math.floor(sec % 60)} s`;
+      else if (sec < 86400) out.textContent = `${Math.floor(sec / 3600)} h ${Math.floor((sec % 3600) / 60)} min ${Math.floor(sec % 60)} s`;
+      else out.textContent = `${Math.floor(sec / 86400)} d ${Math.floor((sec % 86400) / 3600)} h ${Math.floor((sec % 3600) / 60)} min`;
+    }
+
+    /* ==========================================================================
+       9. ELEKTROTECHNIK (ElektroCalculator.swift)
+       ========================================================================== */
+    function setElektroTab(idx, btn) {
+      [0,1,2,3,4,5].forEach(i => document.getElementById("el-tab-" + i).classList.toggle("hidden", i !== idx));
+      btn.parentElement.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function calcOhm() {
+      const u = parseGermanFloat(document.getElementById("ohmU").value);
+      const i = parseGermanFloat(document.getElementById("ohmI").value);
+      const r = parseGermanFloat(document.getElementById("ohmR").value);
+      const p = parseGermanFloat(document.getElementById("ohmP").value);
+      let res = null;
+      if (!isNaN(u) && !isNaN(i) && i !== 0) res = { u, i, r: u / i, p: u * i };
+      else if (!isNaN(u) && !isNaN(r) && r !== 0) res = { u, i: u / r, r, p: (u * u) / r };
+      else if (!isNaN(i) && !isNaN(r)) res = { u: i * r, i, r, p: i * i * r };
+      else if (!isNaN(p) && !isNaN(u) && u !== 0) res = { u, i: p / u, r: (u * u) / p, p };
+      else if (!isNaN(p) && !isNaN(i) && i !== 0) res = { u: p / i, i, r: p / (i * i), p };
+      else if (!isNaN(p) && !isNaN(r) && p >= 0 && r > 0) res = { u: Math.sqrt(p * r), i: Math.sqrt(p / r), r, p };
+
+      const out = document.getElementById("ohmOut");
+      if (!res) { out.innerHTML = `<div style="color:var(--red);">Hinweis</div><div>Bitte genau 2 gültige Werte eingeben.</div>`; return; }
+      out.innerHTML = `
+        <div>Spannung U:</div><div>${res.u.toFixed(2)} V</div>
+        <div>Strom I:</div><div>${res.i.toFixed(2)} A</div>
+        <div>Widerstand R:</div><div>${res.r.toFixed(2)} Ω</div>
+        <div>Leistung P:</div><div style="color:var(--green);">${res.p.toFixed(2)} W</div>
+      `;
+    }
+    function resetOhm() {
+      ["ohmU","ohmI","ohmR","ohmP"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("ohmOut").innerHTML = "";
+    }
+
+    function calcVoltageDrop() {
+      const u = Number(document.getElementById("vdU").value) || 0;
+      const i = Number(document.getElementById("vdI").value) || 0;
+      const l = Number(document.getElementById("vdL").value) || 0;
+      const a = Number(document.getElementById("vdA").value) || 0;
+      const out = document.getElementById("vdOut");
+      if (u <= 0 || a <= 0) { out.innerHTML = ""; return; }
+      const dropV = (2 * l * i) / (56 * a);
+      const dropPct = (dropV / u) * 100;
+      out.innerHTML = `
+        <div>Spannungsfall ΔU:</div><div>${dropV.toFixed(2)} V</div>
+        <div>Prozentual:</div><div style="color:${dropPct > 3 ? "var(--red)" : "var(--green)"};">${dropPct.toFixed(2)} % ${dropPct > 3 ? "(> 3 % Grenzwert!)" : "(OK)"}</div>
+      `;
+    }
+
+    function calcUsv() {
+      const w = Number(document.getElementById("usvW").value) || 0;
+      const v = Number(document.getElementById("usvV").value) || 0;
+      const ah = Number(document.getElementById("usvAh").value) || 0;
+      const out = document.getElementById("usvOut");
+      if (w <= 0) { out.innerHTML = ""; return; }
+      const mins = ((v * ah * 0.85) / w) * 60;
+      out.innerHTML = `
+        <div>Erwartete Pufferzeit:</div>
+        <div style="color:var(--green);">${mins.toFixed(1)} Minuten (${(mins / 60).toFixed(2)} Std.)</div>
+      `;
+    }
+
+    const RESISTOR_COLORS = [
+      { name: "Schwarz", hex: "#111111", digit: 0, mult: 1, tol: null },
+      { name: "Braun", hex: "#8B4513", digit: 1, mult: 10, tol: "±1%" },
+      { name: "Rot", hex: "#DC2626", digit: 2, mult: 100, tol: "±2%" },
+      { name: "Orange", hex: "#F97316", digit: 3, mult: 1e3, tol: null },
+      { name: "Gelb", hex: "#EAB308", digit: 4, mult: 1e4, tol: null },
+      { name: "Grün", hex: "#16A34A", digit: 5, mult: 1e5, tol: "±0.5%" },
+      { name: "Blau", hex: "#2563EB", digit: 6, mult: 1e6, tol: "±0.25%" },
+      { name: "Violett", hex: "#7C3AED", digit: 7, mult: 1e7, tol: "±0.1%" },
+      { name: "Grau", hex: "#6B7280", digit: 8, mult: 1e8, tol: "±0.05%" },
+      { name: "Weiß", hex: "#F9FAFB", digit: 9, mult: 1e9, tol: null },
+      { name: "Gold", hex: "#D4AF37", digit: null, mult: 0.1, tol: "±5%" },
+      { name: "Silber", hex: "#C0C0C0", digit: null, mult: 0.01, tol: "±10%" }
+    ];
+
+    function formatOhm(val) {
+      if (val >= 1e6) return (val / 1e6).toFixed(2) + " MΩ";
+      if (val >= 1e3) return (val / 1e3).toFixed(2) + " kΩ";
+      return val.toFixed(1) + " Ω";
+    }
+
+    function initResistorDropdowns() {
+      const r1 = document.getElementById("resR1");
+      const r2 = document.getElementById("resR2");
+      const mult = document.getElementById("resMult");
+      const tol = document.getElementById("resTol");
+
+      r1.innerHTML = RESISTOR_COLORS.filter(c => c.digit !== null && c.digit > 0)
+        .map(c => `<option value="${c.name}">${c.name} (${c.digit})</option>`).join("");
+      r2.innerHTML = RESISTOR_COLORS.filter(c => c.digit !== null)
+        .map(c => `<option value="${c.name}">${c.name} (${c.digit})</option>`).join("");
+      mult.innerHTML = RESISTOR_COLORS
+        .map(c => `<option value="${c.name}">${c.name} (×${c.mult})</option>`).join("");
+      tol.innerHTML = RESISTOR_COLORS.filter(c => c.tol !== null)
+        .map(c => `<option value="${c.name}">${c.name} (${c.tol})</option>`).join("");
+
+      r1.value = "Braun"; r2.value = "Schwarz"; mult.value = "Rot"; tol.value = "Gold";
+      calcResistor();
+      calcSeriesParallel();
+    }
+
+    function calcResistor() {
+      const c1 = RESISTOR_COLORS.find(c => c.name === document.getElementById("resR1").value);
+      const c2 = RESISTOR_COLORS.find(c => c.name === document.getElementById("resR2").value);
+      const cm = RESISTOR_COLORS.find(c => c.name === document.getElementById("resMult").value);
+      const ct = RESISTOR_COLORS.find(c => c.name === document.getElementById("resTol").value);
+      document.getElementById("band1").style.background = c1.hex;
+      document.getElementById("band2").style.background = c2.hex;
+      document.getElementById("band3").style.background = cm.hex;
+      document.getElementById("band4").style.background = ct.hex;
+      const total = (c1.digit * 10 + c2.digit) * cm.mult;
+      document.getElementById("resColorOut").innerHTML = `
+        <div>Widerstandswert:</div><div style="color:var(--green); font-size:1.05rem;">${formatOhm(total)} ${ct.tol}</div>
+      `;
+    }
+
+    function calcSeriesParallel() {
+      const r1 = Number(document.getElementById("serR1").value) || 0;
+      const r2 = Number(document.getElementById("serR2").value) || 0;
+      const par = (r1 + r2) > 0 ? (r1 * r2) / (r1 + r2) : 0;
+      document.getElementById("serParOut").innerHTML = `
+        <div>Reihe (R1 + R2):</div><div>${formatOhm(r1 + r2)}</div>
+        <div>Parallel (R1 || R2):</div><div>${formatOhm(par)}</div>
+      `;
+    }
+
+    function setEvKw(val) {
+      document.getElementById("evKwRange").value = val;
+      document.getElementById("evKwLabel").textContent = Number(val).toFixed(1) + " kW";
+      calcEvCharging();
+    }
+
+    function calcEvCharging() {
+      const cap = Number(document.getElementById("evCap").value) || 0;
+      const sSoc = Number(document.getElementById("evStart").value) || 0;
+      const tSoc = Number(document.getElementById("evTarget").value) || 0;
+      const kw = Number(document.getElementById("evKwRange").value) || 0;
+      const losses = document.getElementById("evLosses").checked;
+      const out = document.getElementById("evTimeOut");
+      if (cap <= 0 || tSoc <= sSoc || kw <= 0) { out.textContent = "Ungültig"; return; }
+
+      let totalSec = 0;
+      let cur = sSoc;
+      while (cur < tSoc) {
+        const next = Math.min(cur + 1, tSoc);
+        const segKwh = cap * ((next - cur) / 100);
+        let p = kw;
+        if (kw > 50) {
+          if (cur >= 90) p = Math.min(p, 25);
+          else if (cur >= 80) p = Math.min(p, 50);
+        }
+        const effP = losses ? p / 1.10 : p;
+        totalSec += (segKwh / effP) * 3600;
+        cur = next;
+      }
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      out.textContent = h > 0 ? `${h} h ${m} min` : `${m} min ${Math.floor(totalSec % 60)} s`;
+    }
+
+    function calcPowerTriangle() {
+      const u = Number(document.getElementById("triU").value) || 0;
+      const i = Number(document.getElementById("triI").value) || 0;
+      const pf = Math.max(0, Math.min(1, Number(document.getElementById("triPf").value) || 0));
+      const sinPhi = Math.sqrt(Math.max(0, 1 - pf * pf));
+      const s = u * i;
+      const p = s * pf;
+      const q = s * sinPhi;
+      document.getElementById("triOut").innerHTML = `
+        <div>Wirkleistung P:</div><div style="color:var(--green);">${p.toFixed(2)} W</div>
+        <div>Scheinleistung S:</div><div>${s.toFixed(2)} VA</div>
+        <div>Blindleistung Q:</div><div>${q.toFixed(2)} var</div>
+      `;
+    }
+
+    function calcEfficiency() {
+      const pZu = parseGermanFloat(document.getElementById("effZu").value);
+      const pAb = parseGermanFloat(document.getElementById("effAb").value);
+      const pV = parseGermanFloat(document.getElementById("effPv").value);
+      const out = document.getElementById("effOut");
+      let res = null;
+      if (!isNaN(pZu) && pZu > 0 && !isNaN(pAb)) {
+        const ab = Math.max(0, Math.min(pZu, pAb));
+        res = { zu: pZu, ab, v: pZu - ab, eta: (ab / pZu) * 100 };
+      } else if (!isNaN(pZu) && pZu > 0 && !isNaN(pV)) {
+        const v = Math.max(0, Math.min(pZu, pV));
+        res = { zu: pZu, ab: pZu - v, v, eta: ((pZu - v) / pZu) * 100 };
+      } else if (!isNaN(pAb) && !isNaN(pV) && (pAb + pV) > 0) {
+        const zu = pAb + pV;
+        res = { zu, ab: pAb, v: pV, eta: (pAb / zu) * 100 };
+      }
+      if (!res) { out.innerHTML = ""; return; }
+      out.innerHTML = `
+        <div>Nutzleistung P_ab:</div><div style="color:var(--green);">${res.ab.toFixed(2)} W</div>
+        <div>Verlustleistung P_V:</div><div style="color:var(--accent);">${res.v.toFixed(2)} W</div>
+        <div>Wirkungsgrad η:</div><div>${res.eta.toFixed(1)} %</div>
+      `;
+    }
+
+    /* ==========================================================================
+       10. NETZTEIL-RECHNER (PowerSupplyCalculator.swift)
+       ========================================================================== */
+    const PSU_CATEGORIES = [
+      {
+        id: "cpu", label: "Prozessor (CPU)", defaultIdx: 1,
+        items: [
+          { name: "Intel Core i3 / AMD Ryzen 3 (Entry)", w: 65 },
+          { name: "Intel Core i5 / AMD Ryzen 5 (Mid-Range)", w: 88 },
+          { name: "Intel Core i7 / AMD Ryzen 7 (High-End)", w: 125 },
+          { name: "Intel Core i9 / AMD Ryzen 9 (Enthusiast)", w: 200 },
+          { name: "Intel Core i9 / Ryzen 9 (Overclocked / Peak)", w: 280 }
+        ]
+      },
+      {
+        id: "gpu", label: "Grafikkarte (GPU)", defaultIdx: 1,
+        items: [
+          { name: "Keine (nur iGPU)", w: 10 },
+          { name: "Mittelklasse (z.B. RTX 4060 / RX 7600)", w: 160 },
+          { name: "Performance (z.B. RTX 4070 / RX 7800 XT)", w: 250 },
+          { name: "High-End (z.B. RTX 4080 / RX 7900 XTX)", w: 320 },
+          { name: "Enthusiast (z.B. RTX 4090)", w: 450 }
+        ]
+      },
+      {
+        id: "mb", label: "Mainboard & RAM", defaultIdx: 0,
+        items: [
+          { name: "Standard Mainboard + 2x RAM", w: 35 },
+          { name: "High-End Mainboard (X/Z-Chipset) + 4x RAM", w: 65 }
+        ]
+      },
+      {
+        id: "storage", label: "Speichermedien (SSD/HDD)", defaultIdx: 0,
+        items: [
+          { name: "1x M.2 NVMe SSD", w: 8 },
+          { name: "2x M.2 NVMe SSD + 1x SATA HDD", w: 25 }
+        ]
+      },
+      {
+        id: "cooling", label: "Kühlung, Lüfter & RGB", defaultIdx: 0,
+        items: [
+          { name: "Luftkühlung + 3 Gehäuselüfter", w: 20 },
+          { name: "AIO Wasserkühlung (240/360mm) + 6 RGB Lüfter", w: 50 }
+        ]
+      }
+    ];
+
+    function initPsuUi() {
+      const container = document.getElementById("psuSelectors");
+      container.innerHTML = PSU_CATEGORIES.map(cat => `
+        <div class="sub-card">
+          <label>${cat.label}</label>
+          <select id="psuSel_${cat.id}" onchange="onPsuSelectChange('${cat.id}')">
+            ${cat.items.map((it, idx) => `<option value="${it.w}" ${idx === cat.defaultIdx ? "selected" : ""}>${it.name} (${it.w} W)</option>`).join("")}
+            <option value="custom">Eigener Wert (Watt eingeben)...</option>
+          </select>
+          <input id="psuCustom_${cat.id}" type="number" class="hidden" placeholder="Eigene Wattzahl eingeben..." oninput="calcPsuTotal()" />
+        </div>
+      `).join("");
+      calcPsuTotal();
+    }
+
+    function onPsuSelectChange(id) {
+      const sel = document.getElementById("psuSel_" + id);
+      const custom = document.getElementById("psuCustom_" + id);
+      custom.classList.toggle("hidden", sel.value !== "custom");
+      calcPsuTotal();
+    }
+
+    function calcPsuTotal() {
+      let sum = 0;
+      for (const cat of PSU_CATEGORIES) {
+        const sel = document.getElementById("psuSel_" + cat.id);
+        if (sel.value === "custom") {
+          sum += Number(document.getElementById("psuCustom_" + cat.id).value) || 0;
+        } else {
+          sum += Number(sel.value) || 0;
+        }
+      }
+      const withHeadroom = sum * 1.30;
+      const rec = Math.max(350, Math.ceil(withHeadroom / 50) * 50);
+      document.getElementById("psuRecOut").textContent = `${rec} Watt`;
+      document.getElementById("psuSubOut").textContent = `Komponenten-Basisverbrauch: ${Math.round(sum)} W • Inkl. +30 % Lastspitzen-Puffer: ${Math.round(withHeadroom)} W`;
+    }
+
+    /* ==========================================================================
+       11. IT-OVERLAYS (ITOverlaysView.swift)
+       ========================================================================== */
+    function setOverlayTab(idx, btn) {
+      [0, 1, 2].forEach(i => document.getElementById("ovl-tab-" + i).classList.toggle("hidden", i !== idx));
+      btn.parentElement.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function renderRj45(std) {
+      document.getElementById("btnT568B").classList.toggle("btn-primary", std === "T568B");
+      document.getElementById("btnT568A").classList.toggle("btn-primary", std === "T568A");
+      const pinsB = [
+        { p: 1, name: "Weiß / Orange", bg: "repeating-linear-gradient(45deg,#fff,#fff 4px,#f97316 4px,#f97316 8px)", sig: "TX+ (BI_DA+)" },
+        { p: 2, name: "Orange", bg: "#f97316", sig: "TX- (BI_DA-)" },
+        { p: 3, name: "Weiß / Grün", bg: "repeating-linear-gradient(45deg,#fff,#fff 4px,#16a34a 4px,#16a34a 8px)", sig: "RX+ (BI_DB+)" },
+        { p: 4, name: "Blau", bg: "#2563eb", sig: "BI_DC+" },
+        { p: 5, name: "Weiß / Blau", bg: "repeating-linear-gradient(45deg,#fff,#fff 4px,#2563eb 4px,#2563eb 8px)", sig: "BI_DC-" },
+        { p: 6, name: "Grün", bg: "#16a34a", sig: "RX- (BI_DB-)" },
+        { p: 7, name: "Weiß / Braun", bg: "repeating-linear-gradient(45deg,#fff,#fff 4px,#854d0e 4px,#854d0e 8px)", sig: "BI_DD+" },
+        { p: 8, name: "Braun", bg: "#854d0e", sig: "BI_DD-" }
+      ];
+      const pinsA = [pinsB[2], pinsB[5], pinsB[0], pinsB[3], pinsB[4], pinsB[1], pinsB[6], pinsB[7]].map((it, idx) => ({
+        ...it, p: idx + 1, sig: pinsB[idx].sig
+      }));
+      const list = std === "T568B" ? pinsB : pinsA;
+      document.getElementById("rj45List").innerHTML = list.map(it => `
+        <div class="flex-row" style="justify-content:space-between; background:var(--bg); padding:0.4rem 0.65rem; border-radius:6px; margin-bottom:0.3rem; font-family:monospace; font-size:0.8rem;">
+          <div class="flex-row">
+            <strong>Pin ${it.p}</strong>
+            <span style="display:inline-block; width:24px; height:14px; border-radius:3px; background:${it.bg}; border:1px solid #666;"></span>
+            <span>${it.name}</span>
+          </div>
+          <span style="color:var(--muted);">${it.sig}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderPoe() {
+      const standards = [
+        { name: "PoE (Typ 1)", ieee: "802.3af", pse: 15.4, pd: 12.95, pairs: "2 Paare (1-2, 3-6)" },
+        { name: "PoE+ (Typ 2)", ieee: "802.3at", pse: 30.0, pd: 25.5, pairs: "2 Paare (1-2, 3-6)" },
+        { name: "PoE++ (Typ 3)", ieee: "802.3bt", pse: 60.0, pd: 51.0, pairs: "4 Paare (alle 8 Adern)" },
+        { name: "PoE++ (Typ 4)", ieee: "802.3bt", pse: 90.0, pd: 71.3, pairs: "4 Paare (alle 8 Adern)" }
+      ];
+      const cur = standards[Number(document.getElementById("poeTypeSel").value)];
+      const len = Number(document.getElementById("poeLenRange").value);
+      document.getElementById("poeLenLabel").textContent = len + " m";
+      const estPd = cur.pse - ((cur.pse - cur.pd) * (len / 100));
+      document.getElementById("poeOut").innerHTML = `
+        <div>Standard:</div><div>${cur.name} (${cur.ieee})</div>
+        <div>Max. Leistung am Switch (PSE):</div><div>${cur.pse.toFixed(1)} W</div>
+        <div>Garantiert am PD (100 m):</div><div>${cur.pd.toFixed(2)} W</div>
+        <div>Verfügbar am PD (${len} m):</div><div style="color:var(--green);">~${estPd.toFixed(1)} W</div>
+        <div>Adernpaare:</div><div>${cur.pairs}</div>
+      `;
+    }
+
+    /* ==========================================================================
+       12. RPN & STATISTIK (RPNStatsCalculator.swift)
+       ========================================================================== */
+    let rpnInput = "0";
+    let rpnStack = [];
+    let rpnSamples = [];
+
+    function renderRpn() {
+      document.getElementById("rpnStackCount").textContent = rpnStack.length;
+      document.getElementById("rpnInputDisplay").textContent = rpnInput;
+      const top4 = rpnStack.slice(0, 4).map((v, idx) => `[${idx === 0 ? "X" : "S" + idx}]: <strong>${formatResult(v)}</strong>`).reverse();
+      document.getElementById("rpnStackPreview").innerHTML = top4.length ? top4.join(" &nbsp;|&nbsp; ") : "Stack leer";
+
+      document.getElementById("statSampleCount").textContent = rpnSamples.length;
+      const statsOut = document.getElementById("rpnStatsOut");
+      if (!rpnSamples.length) {
+        statsOut.innerHTML = `<span style="font-size:0.78rem; color:var(--muted);">Noch keine Messwerte erfasst. Nutze „+STAT (x~m)“, um Werte zu übernehmen.</span>`;
+        return;
+      }
+      const n = rpnSamples.length;
+      const sum = rpnSamples.reduce((a, b) => a + b, 0);
+      const mean = sum / n;
+      const min = Math.min(...rpnSamples);
+      const max = Math.max(...rpnSamples);
+      const variance = rpnSamples.reduce((acc, v) => acc + (v - mean) ** 2, 0) / n;
+      const stdDev = Math.sqrt(variance);
+      statsOut.innerHTML = `
+        <div class="kv">
+          <div>Mittelwert (x̄):</div><div>${formatResult(mean)}</div>
+          <div>Summe (Σx):</div><div>${formatResult(sum)}</div>
+          <div>Std.-Abw. (σ):</div><div>${formatResult(stdDev)}</div>
+          <div>Min / Max:</div><div>${formatResult(min)} / ${formatResult(max)}</div>
+        </div>
+      `;
+    }
+
+    function rpnSetErr(msg) { document.getElementById("rpnStatusMsg").textContent = msg || ""; }
+    function rpnEnter() {
+      rpnSetErr("");
+      const v = parseGermanFloat(rpnInput);
+      if (isNaN(v)) { rpnSetErr("Ungültige Zahl"); return; }
+      rpnStack.unshift(v);
+      rpnInput = "0";
+      renderRpn();
+    }
+    function rpnClear() { rpnSetErr(""); rpnInput = "0"; renderRpn(); }
+    function rpnDrop() { rpnSetErr(""); rpnStack.shift(); renderRpn(); }
+    function rpnSwap() { rpnSetErr(""); if (rpnStack.length >= 2) [rpnStack[0], rpnStack[1]] = [rpnStack[1], rpnStack[0]]; renderRpn(); }
+    function rpnRoll() { rpnSetErr(""); if (rpnStack.length >= 2) rpnStack.push(rpnStack.shift()); renderRpn(); }
+    function rpnBackspace() { rpnSetErr(""); rpnInput = rpnInput.length > 1 ? rpnInput.slice(0, -1) : "0"; renderRpn(); }
+    function rpnKey(k) {
+      rpnSetErr("");
+      if (k === ",") { if (!rpnInput.includes(",")) rpnInput += ","; }
+      else rpnInput = rpnInput === "0" ? k : rpnInput + k;
+      renderRpn();
+    }
+    function rpnBinary(op) {
+      rpnSetErr("");
+      const cur = parseGermanFloat(rpnInput);
+      if (!isNaN(cur) && !(rpnInput === "0" && rpnStack.length >= 2)) {
+        rpnStack.unshift(cur);
+        rpnInput = "0";
+      }
+      if (rpnStack.length < 2) { rpnSetErr("Mindestens 2 Werte nötig"); renderRpn(); return; }
+      const x = rpnStack[0], y = rpnStack[1];
+      let res = 0;
+      if (op === "+") res = y + x;
+      else if (op === "-") res = y - x;
+      else if (op === "×") res = y * x;
+      else if (op === "÷") { if (x === 0) { rpnSetErr("Division durch 0"); renderRpn(); return; } res = y / x; }
+      rpnStack.splice(0, 2, res);
+      rpnInput = formatResult(res);
+      renderRpn();
+    }
+    function rpnUnary(op) {
+      rpnSetErr("");
+      const cur = parseGermanFloat(rpnInput);
+      if (!isNaN(cur) && (rpnStack.length === 0 || rpnInput !== "0")) {
+        rpnStack.unshift(cur);
+        rpnInput = "0";
+      }
+      if (!rpnStack.length) { rpnSetErr("Stack ist leer"); renderRpn(); return; }
+      const x = rpnStack[0];
+      let res = x;
+      if (op === "x²") res = x * x;
+      else if (op === "√x") { if (x < 0) { rpnSetErr("Ungültiger Wert"); renderRpn(); return; } res = Math.sqrt(x); }
+      else if (op === "+/-") res = -x;
+      rpnStack[0] = res;
+      rpnInput = formatResult(res);
+      renderRpn();
+    }
+    function rpnAddStat() {
+      const cur = parseGermanFloat(rpnInput);
+      if (!isNaN(cur) && rpnInput !== "0") { rpnSamples.push(cur); rpnInput = "0"; }
+      else if (rpnStack.length) rpnSamples.push(rpnStack[0]);
+      else if (!isNaN(cur)) rpnSamples.push(cur);
+      renderRpn();
+    }
+    function rpnClearStats() { rpnSamples = []; renderRpn(); }
+
+    /* ==========================================================================
+       13. SOKOBAN – 40 HANDKURATIERTE LEVEL MIT MEHRRAUM-TAKTIK & STEIGERUNG
+       0: Boden, 1: Wand, 2: Ziel, 3: Kiste, 4: Spieler, 5: Kiste auf Ziel, 6: Spieler auf Ziel
+       ========================================================================== */
+    const SOKOBAN_CAMPAIGN = [
+      // Stufe 1 (Level 1–8): Grundlagen & saubere Umlaufwege (1–2 Kisten)
+      { title: "Stufe 1: Der erste Stoß", grid: [
+        [1,1,1,1,1,1,1],[1,0,0,0,0,0,1],[1,0,4,3,2,0,1],[1,0,0,1,0,0,1],[1,0,0,0,0,0,1],[1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 1: Um die Ecke denken", grid: [
+        [1,1,1,1,1,1,1],[1,0,0,0,0,2,1],[1,0,4,1,0,0,1],[1,0,3,0,0,0,1],[1,0,0,0,0,0,1],[1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 1: Doppelpack", grid: [
+        [1,1,1,1,1,1,1],[1,1,0,0,0,1,1],[1,0,0,3,2,0,1],[1,0,3,4,2,0,1],[1,1,0,0,0,1,1],[1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 1: Der Mittelpfeiler", grid: [
+        [1,1,1,1,1,1,1,1],[1,0,0,0,0,0,2,1],[1,0,3,0,1,0,0,1],[1,0,4,0,1,3,2,1],[1,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 1: Engpass-Manöver", grid: [
+        [1,1,1,1,1,1,1,1],[1,0,2,0,0,2,0,1],[1,0,0,3,4,3,0,1],[1,0,0,0,0,0,0,1],[1,1,1,0,1,1,1,1],[1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 1: Kreuztausch", grid: [
+        [1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,1],[1,0,0,3,0,0,2,1],[1,0,4,1,0,3,0,1],[1,0,2,0,0,0,0,1],[1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 1: Der Vorraum", grid: [
+        [1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,1],[1,0,3,0,1,0,2,1],[1,0,0,0,0,3,2,1],[1,0,4,0,0,0,0,1],[1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 1: Zwei Bahnen", grid: [
+        [1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,1],[1,0,3,1,0,0,2,1],[1,0,4,0,0,3,2,1],[1,0,0,0,1,0,0,1],[1,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1]
+      ]},
+
+      // Stufe 2 (Level 9–18): Echte 2-Raum-Schleusen & Parkbuchten (2–3 Kisten)
+      { title: "Stufe 2: Die erste Schleuse (2 Räume)", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,1,0,0,0,1],[1,0,3,0,0,0,0,2,1],[1,0,4,0,1,0,3,2,1],[1,0,0,0,1,0,0,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 2: Lagerhalle West → Ost", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,1,0,0,2,1],[1,0,3,3,0,0,0,2,1],[1,0,4,0,1,0,0,0,1],[1,0,0,0,1,0,0,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 2: Nord-Süd-Passage", grid: [
+        [1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,1],[1,0,3,0,3,0,0,1],[1,0,4,0,0,0,0,1],[1,1,1,0,1,1,1,1],[1,0,0,0,0,2,0,1],[1,0,0,0,0,2,0,1],[1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 2: Drei Kisten im Saal", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,1],[1,0,3,0,1,0,0,2,1],[1,0,4,3,0,0,0,2,1],[1,0,0,3,0,0,0,2,1],[1,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 2: Doppel-Schleuse", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,1,0,0,2,1],[1,0,3,0,0,0,0,2,1],[1,0,4,0,1,0,0,0,1],[1,0,3,0,0,0,0,2,1],[1,0,0,0,1,0,0,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 2: Rangierbahnhof", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,1],[1,0,3,0,3,0,0,2,1],[1,0,4,1,0,0,0,2,1],[1,0,0,3,0,0,0,2,1],[1,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 2: Zwischenlager", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,1,0,0,0,1],[1,0,3,0,0,0,3,2,1],[1,0,4,0,1,0,0,2,1],[1,0,3,0,0,0,0,2,1],[1,0,0,0,1,0,0,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 2: Die Nische", grid: [
+        [1,1,1,1,1,1,1,1],[1,0,0,2,2,2,0,1],[1,0,0,1,0,1,0,1],[1,0,3,0,3,0,0,1],[1,0,0,4,3,0,0,1],[1,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 2: Tresorraum", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,1,2,2,2,1],[1,0,3,0,0,0,0,0,1],[1,0,4,3,1,0,0,0,1],[1,0,3,0,0,0,0,0,1],[1,0,0,0,1,0,0,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 2: Gegenverkehr", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,2,0,1,0,3,0,1],[1,0,2,0,0,0,4,0,1],[1,0,2,0,1,0,3,0,1],[1,0,0,0,0,0,3,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+
+      // Stufe 3 (Level 19–30): Reihenfolge-Rätsel & Engpässe (3–4 Kisten)
+      { title: "Stufe 3: Die richtige Reihenfolge", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,1,0,2,2,1],[1,0,3,3,0,0,0,2,1],[1,0,4,0,1,0,0,0,1],[1,0,0,3,0,0,0,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 3: Vier-Kammer-Taktik", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,1,0,0,2,1],[1,0,3,0,0,0,3,2,1],[1,0,4,1,1,0,0,0,1],[1,0,3,0,0,0,3,2,1],[1,0,0,0,1,0,0,2,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 3: Säulenhalle", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,1],[1,0,3,1,0,1,0,2,1],[1,0,4,0,3,0,0,2,1],[1,0,3,1,0,1,0,2,1],[1,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 3: U-Turn", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,1],[1,0,3,1,1,1,0,2,1],[1,0,4,3,0,0,0,2,1],[1,0,3,1,1,1,0,2,1],[1,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 3: Serverraum-Racks", grid: [
+        [1,1,1,1,1,1,1,1,1,1],[1,0,0,0,1,0,0,0,2,1],[1,0,3,0,0,0,3,0,2,1],[1,0,4,0,1,0,0,0,2,1],[1,0,3,0,0,0,3,0,2,1],[1,0,0,0,1,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 3: Die Brücke", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,1,0,0,0,1],[1,0,3,3,1,0,2,2,1],[1,0,4,0,0,0,0,2,1],[1,0,3,0,1,0,0,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 3: Parkplatz-Puzzle", grid: [
+        [1,1,1,1,1,1,1,1],[1,0,2,2,2,2,0,1],[1,0,0,1,1,0,0,1],[1,0,3,3,3,3,0,1],[1,0,0,4,0,0,0,1],[1,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 3: Kreuzung", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,1,0,0,2,0,0,1,1],[1,0,0,3,0,3,0,0,1],[1,2,3,0,4,0,3,2,1],[1,0,0,0,0,0,0,0,1],[1,1,0,0,2,0,0,1,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 3: Zickzack-Korridor", grid: [
+        [1,1,1,1,1,1,1,1,1,1],[1,0,0,0,1,0,0,0,2,1],[1,0,3,0,0,0,1,0,2,1],[1,0,4,0,1,0,3,0,2,1],[1,0,3,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 3: Doppelturm", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,1],[1,0,3,1,0,1,3,0,1],[1,0,0,0,4,0,0,0,1],[1,0,3,1,0,1,3,0,1],[1,0,2,2,0,2,2,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 3: Die Schleuse II", grid: [
+        [1,1,1,1,1,1,1,1,1,1],[1,0,0,0,1,0,0,2,2,1],[1,0,3,3,0,0,0,2,2,1],[1,0,4,0,1,0,0,0,0,1],[1,0,3,3,0,0,0,0,0,1],[1,0,0,0,1,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 3: Ausweichbucht", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,1],[1,0,3,3,3,0,1,2,1],[1,0,4,0,0,0,0,2,1],[1,0,0,1,0,0,0,2,1],[1,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+
+      // Stufe 4 (Level 31–40): Meister-Logistik (4 Kisten, mehrstufiges Rangieren)
+      { title: "Stufe 4: Logistikzentrum Alpha", grid: [
+        [1,1,1,1,1,1,1,1,1,1],[1,0,0,0,1,0,0,2,2,1],[1,0,3,0,0,0,3,0,2,1],[1,0,4,1,0,0,0,0,2,1],[1,0,3,0,0,0,3,0,0,1],[1,0,0,0,1,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 4: Labyrinth-Speicher", grid: [
+        [1,1,1,1,1,1,1,1,1,1],[1,0,2,2,1,0,0,0,0,1],[1,0,2,2,0,0,3,1,0,1],[1,0,0,0,1,0,3,0,0,1],[1,0,3,0,0,0,4,0,0,1],[1,0,3,0,1,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 4: Vier Ecken", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,2,0,0,0,0,0,2,1],[1,0,3,0,1,0,3,0,1],[1,0,0,0,4,0,0,0,1],[1,0,3,0,1,0,3,0,1],[1,2,0,0,0,0,0,2,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 4: Container-Terminal", grid: [
+        [1,1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,0,1],[1,0,3,0,3,1,0,2,2,1],[1,0,4,0,0,0,0,2,2,1],[1,0,3,0,3,1,0,0,0,1],[1,0,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 4: Hochsicherheitstrakt", grid: [
+        [1,1,1,1,1,1,1,1,1,1],[1,0,0,0,1,2,2,2,2,1],[1,0,3,0,1,0,0,0,0,1],[1,0,3,0,0,0,1,0,0,1],[1,0,4,3,1,0,0,0,0,1],[1,0,3,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 4: Die Insel", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,1],[1,0,3,1,1,3,0,0,1],[1,0,0,2,2,0,4,0,1],[1,0,0,2,2,0,0,0,1],[1,0,3,1,1,3,0,0,1],[1,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 4: Doppel-Engpass", grid: [
+        [1,1,1,1,1,1,1,1,1,1],[1,0,0,0,1,0,0,0,2,1],[1,0,3,3,0,0,1,0,2,1],[1,0,4,0,1,0,0,0,2,1],[1,0,3,3,0,0,1,0,2,1],[1,0,0,0,1,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 4: Symmetrie-Falle", grid: [
+        [1,1,1,1,1,1,1,1,1],[1,0,2,0,1,0,2,0,1],[1,0,3,0,0,0,3,0,1],[1,0,0,1,4,1,0,0,1],[1,0,3,0,0,0,3,0,1],[1,0,2,0,1,0,2,0,1],[1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 4: Der Rangiermeister", grid: [
+        [1,1,1,1,1,1,1,1,1,1],[1,0,0,0,0,1,2,2,2,1],[1,0,3,3,0,0,0,0,2,1],[1,0,4,0,1,0,3,0,0,1],[1,0,3,0,0,0,0,0,0,1],[1,0,0,0,1,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1]
+      ]},
+      { title: "Stufe 4: Finale – maKI Zentrallager", grid: [
+        [1,1,1,1,1,1,1,1,1,1],[1,0,0,0,1,2,2,2,2,1],[1,0,3,0,0,0,1,0,0,1],[1,0,3,1,0,0,0,0,0,1],[1,0,4,3,0,1,0,0,0,1],[1,0,3,0,0,0,0,0,0,1],[1,0,0,0,1,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1]
+      ]}
+    ];
+
+    let sokoState = {
+      playerName: "Spieler 1",
+      currentLevel: 1,
+      unlockedLevel: 1,
+      scoresByLevel: {},
+      grid: [],
+      undoStack: [],
+      moves: 0,
+      seconds: 0,
+      completed: false
+    };
+
+    function sokoLoad() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.soko));
+        if (saved) Object.assign(sokoState, saved);
+      } catch {}
+      sokoStartLevel(sokoState.currentLevel || 1);
+    }
+
+    function sokoSave() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.soko, JSON.stringify({
+          playerName: sokoState.playerName,
+          currentLevel: sokoState.currentLevel,
+          unlockedLevel: sokoState.unlockedLevel,
+          scoresByLevel: sokoState.scoresByLevel
+        }));
+      } catch {}
+    }
+
+    function sokoStartLevel(lvl) {
+      const clamped = Math.max(1, Math.min(SOKOBAN_CAMPAIGN.length, lvl));
+      sokoState.currentLevel = clamped;
+      const tpl = SOKOBAN_CAMPAIGN[clamped - 1];
+      sokoState.grid = tpl.grid.map(r => [...r]);
+      sokoState.undoStack = [];
+      sokoState.moves = 0;
+      sokoState.seconds = 0;
+      sokoState.completed = false;
+      document.getElementById("sokoWinBanner").classList.add("hidden");
+      sokoRender();
+    }
+
+    function sokoChangeLevel(delta) {
+      const target = sokoState.currentLevel + delta;
+      if (target >= 1 && target <= sokoState.unlockedLevel) {
+        sokoStartLevel(target);
+      }
+    }
+
+    function sokoNextLevel() {
+      if (sokoState.currentLevel < SOKOBAN_CAMPAIGN.length) {
+        sokoStartLevel(sokoState.currentLevel + 1);
+      }
+    }
+
+    function sokoResetCampaign() {
+      sokoState.unlockedLevel = 1;
+      sokoState.scoresByLevel = {};
+      sokoSave();
+      sokoStartLevel(1);
+    }
+
+    function sokoSwitchPlayer() {
+      const name = prompt("Spielername eingeben:", sokoState.playerName);
+      if (name && name.trim()) {
+        sokoState.playerName = name.trim();
+        sokoSave();
+        sokoRender();
+      }
+    }
+
+    function sokoUndo() {
+      if (!sokoState.undoStack.length || sokoState.completed) return;
+      sokoState.grid = sokoState.undoStack.pop();
+      sokoState.moves = Math.max(0, sokoState.moves - 1);
+      sokoRender();
+    }
+
+    function sokoMove(dr, dc) {
+      if (sokoState.completed || appState.mode !== "sokoban") return;
+      const g = sokoState.grid;
+      let pr = -1, pc = -1;
+      for (let r = 0; r < g.length; r++) {
+        for (let c = 0; c < g[r].length; c++) {
+          if (g[r][c] === 4 || g[r][c] === 6) { pr = r; pc = c; break; }
+        }
+      }
+      const nr = pr + dr, nc = pc + dc;
+      if (!g[nr] || g[nr][nc] === undefined || g[nr][nc] === 1) return;
+      const target = g[nr][nc];
+      if (target === 0 || target === 2) {
+        sokoState.undoStack.push(g.map(r => [...r]));
+        g[pr][pc] = g[pr][pc] === 6 ? 2 : 0;
+        g[nr][nc] = target === 2 ? 6 : 4;
+        sokoState.moves++;
+        sokoRender();
+      } else if (target === 3 || target === 5) {
+        const br = nr + dr, bc = nc + dc;
+        if (!g[br] || g[br][bc] === undefined) return;
+        const behind = g[br][bc];
+        if (behind === 0 || behind === 2) {
+          sokoState.undoStack.push(g.map(r => [...r]));
+          g[br][bc] = behind === 2 ? 5 : 3;
+          g[nr][nc] = target === 5 ? 6 : 4;
+          g[pr][pc] = g[pr][pc] === 6 ? 2 : 0;
+          sokoState.moves++;
+          sokoCheckWin();
+          sokoRender();
+        }
+      }
+    }
+
+    function sokoCheckWin() {
+      for (const row of sokoState.grid) {
+        if (row.includes(3)) return;
+      }
+      sokoState.completed = true;
+      const boxCount = sokoState.grid.reduce((sum, r) => sum + r.filter(x => x === 5).length, 0);
+      const basePts = 1000 + sokoState.currentLevel * 20 + boxCount * 150;
+      const rawPts = Math.max(250, basePts - Math.max(0, sokoState.moves - boxCount * 4) * 8);
+      const targetSec = Math.max(12, boxCount * 14);
+      const mult = Math.min(1.5, Math.max(0.7, 0.7 + 0.4 * (targetSec / Math.max(1, sokoState.seconds))));
+      const score = Math.max(100, Math.round(rawPts * mult));
+
+      const prev = sokoState.scoresByLevel[sokoState.currentLevel] || 0;
+      if (score > prev) sokoState.scoresByLevel[sokoState.currentLevel] = score;
+      if (sokoState.currentLevel >= sokoState.unlockedLevel && sokoState.currentLevel < SOKOBAN_CAMPAIGN.length) {
+        sokoState.unlockedLevel = sokoState.currentLevel + 1;
+      }
+      sokoSave();
+
+      const banner = document.getElementById("sokoWinBanner");
+      banner.classList.remove("hidden");
+      document.getElementById("sokoWinTitle").textContent = sokoState.currentLevel === SOKOBAN_CAMPAIGN.length
+        ? "🏆 Finale geschafft! Alle 40 Level gemeistert!"
+        : `🎉 Level ${sokoState.currentLevel} geschafft!`;
+      document.getElementById("sokoWinDetails").textContent =
+        `${sokoState.moves} Züge • ${formatSec(sokoState.seconds)} • +${score} Punkte`;
+    }
+
+    function formatSec(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function sokoRender() {
+      const totalScore = Object.values(sokoState.scoresByLevel).reduce((a, b) => a + b, 0);
+      document.getElementById("sokoPlayerName").textContent = sokoState.playerName;
+      document.getElementById("sokoUnlockedBadge").textContent = `Freigeschaltet: Lvl ${sokoState.unlockedLevel}`;
+      document.getElementById("sokoScoreBadge").textContent = `🏆 ${totalScore} Pkt`;
+
+      const tpl = SOKOBAN_CAMPAIGN[sokoState.currentLevel - 1];
+      document.getElementById("sokoLevelTitle").textContent = `Level ${sokoState.currentLevel} / ${SOKOBAN_CAMPAIGN.length}`;
+      document.getElementById("sokoSubtitle").textContent = tpl.title;
+      document.getElementById("sokoMoves").textContent = sokoState.moves;
+      document.getElementById("sokoTimer").textContent = formatSec(sokoState.seconds);
+
+      const board = document.getElementById("sokoBoard");
+      const cols = sokoState.grid[0].length;
+      board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      board.innerHTML = sokoState.grid.flat().map(cell => {
+        if (cell === 1) return `<div class="soko-cell soko-wall"></div>`;
+        if (cell === 2) return `<div class="soko-cell soko-goal"></div>`;
+        if (cell === 3) return `<div class="soko-cell soko-box">📦</div>`;
+        if (cell === 4) return `<div class="soko-cell soko-player">🧑</div>`;
+        if (cell === 5) return `<div class="soko-cell soko-box-goal">✅</div>`;
+        if (cell === 6) return `<div class="soko-cell soko-player-goal">🧑</div>`;
+        return `<div class="soko-cell"></div>`;
+      }).join("");
+    }
+
+    setInterval(() => {
+      if (appState.mode === "sokoban" && !sokoState.completed && document.getElementById("modalBackdrop").classList.contains("hidden")) {
+        sokoState.seconds++;
+        document.getElementById("sokoTimer").textContent = formatSec(sokoState.seconds);
+      }
+    }, 1000);
+
+    document.addEventListener("keydown", e => {
+      if (appState.mode !== "sokoban") return;
+      if (["ArrowUp", "w", "W"].includes(e.key)) { e.preventDefault(); sokoMove(-1, 0); }
+      else if (["ArrowDown", "s", "S"].includes(e.key)) { e.preventDefault(); sokoMove(1, 0); }
+      else if (["ArrowLeft", "a", "A"].includes(e.key)) { e.preventDefault(); sokoMove(0, -1); }
+      else if (["ArrowRight", "d", "D"].includes(e.key)) { e.preventDefault(); sokoMove(0, 1); }
+      else if (e.key === "z" || e.key === "Z") sokoUndo();
+      else if (e.key === "r" || e.key === "R") sokoStartLevel(sokoState.currentLevel);
+    });
+
+    /* ==========================================================================
+       14. MODALS: VERLAUF, EINSTELLUNGEN & NATURKONSTANTEN
+       ========================================================================== */
+    function openModal(title, html) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.remove("hidden");
+    }
+    function closeModal() { document.getElementById("modalBackdrop").classList.add("hidden"); }
+    function closeModalOnBackdrop(e) { if (e.target.id === "modalBackdrop") closeModal(); }
+
+    function openConstantsModal() {
+      const html = PHYSICS_CONSTANTS.map(c => `
+        <div class="flex-row" style="justify-content:space-between; padding:0.45rem 0; border-bottom:1px solid var(--border);">
+          <div>
+            <strong>${c.name}</strong> (${c.sym})<br>
+            <span style="font-size:0.78rem; color:var(--muted); font-family:monospace;">${c.val} ${c.unit}</span>
+          </div>
+          <button class="btn btn-primary" onclick="insertConstant(${c.val})">+ Einfügen</button>
+        </div>
+      `).join("");
+      openModal("Naturkonstanten", html);
+    }
+
+    function insertConstant(val) {
+      const f = formatResult(val);
+      if (appState.hasEvaluatedResult || !appState.formulaExpression.trim()) {
+        appState.displayValue = f;
+        appState.formulaExpression = String(val);
+        appState.hasEvaluatedResult = false;
+      } else {
+        appState.displayValue = f;
+        appState.formulaExpression = appState.formulaExpression.trim() + " " + val;
+      }
+      appState.formulaDisplay = appState.formulaExpression;
+      appState.isTypingNewNumber = true;
+      syncDisplay();
+      closeModal();
+    }
+
+    function openSettingsModal() {
+      openModal("Einstellungen & Themes", `
+        <label>Farb-Stimmung (Theme)</label>
+        <select id="setThemeSel" onchange="applyTheme(this.value); saveAppPersistence();">
+          <option value="proDark" ${appState.theme==="proDark"?"selected":""}>Pro Dark</option>
+          <option value="cyberPurple" ${appState.theme==="cyberPurple"?"selected":""}>Cyber Purple</option>
+          <option value="classicApple" ${appState.theme==="classicApple"?"selected":""}>Classic Apple</option>
+          <option value="matrixGreen" ${appState.theme==="matrixGreen"?"selected":""}>Matrix Green</option>
+        </select>
+        <label class="flex-row" style="margin:0.6rem 0; cursor:pointer;">
+          <input type="checkbox" ${appState.useThousands?"checked":""} onchange="appState.useThousands=this.checked; saveAppPersistence(); syncDisplay();" />
+          <span>Tausendertrennzeichen (1.000)</span>
+        </label>
+        <label>Nachkommastellen</label>
+        <select onchange="appState.precision=Number(this.value); saveAppPersistence(); syncDisplay();">
+          <option value="2" ${appState.precision===2?"selected":""}>2 Stellen (Kaufmännisch)</option>
+          <option value="4" ${appState.precision===4?"selected":""}>Auto (bis 4 Stellen)</option>
+          <option value="6" ${appState.precision===6?"selected":""}>Präzise (bis 6 Stellen)</option>
+          <option value="8" ${appState.precision===8?"selected":""}>Maximal (bis 8 Stellen)</option>
+        </select>
+        <label>Würfel-Typ</label>
+        <select onchange="appState.diceSides=Number(this.value); saveAppPersistence(); syncDisplay();">
+          <option value="6" ${appState.diceSides===6?"selected":""}>d6</option>
+          <option value="10" ${appState.diceSides===10?"selected":""}>d10</option>
+          <option value="20" ${appState.diceSides===20?"selected":""}>d20</option>
+          <option value="100" ${appState.diceSides===100?"selected":""}>d100</option>
+          <option value="0" ${appState.diceSides===0?"selected":""}>d A-Z</option>
+        </select>
+        <p style="font-size:0.78rem; color:var(--muted); margin-top:0.6rem;">
+          TheCalculator 2.0 Web-Edition • maKI Edition / Steffen
+        </p>
+      `);
+    }
+
+    function openHistoryModal() {
+      const listHtml = calcHistory.length
+        ? [...calcHistory].reverse().map(item => `
+            <div style="padding:0.45rem; border-bottom:1px solid var(--border); text-align:right; font-family:monospace; cursor:pointer;"
+                 onclick="useHistoryVal('${item.result.replace(/'/g, "")}')">
+              <div style="font-size:0.75rem; color:var(--muted);">${item.expression}</div>
+              <div style="font-size:1rem; font-weight:800;">= ${item.result}</div>
+            </div>
+          `).join("")
+        : `<p style="color:var(--muted);">Noch keine Berechnungen im Verlauf.</p>`;
+
+      openModal("Rechenverlauf (Tape)", `
+        <div class="flex-row" style="justify-content:space-between; margin-bottom:0.6rem;">
+          <select id="histExportFmt" style="width:auto; margin:0;">
+            <option value="txt">TXT (Protokoll)</option>
+            <option value="csv">CSV (Tabelle)</option>
+            <option value="json">JSON (Daten)</option>
+            <option value="markdown">Markdown</option>
+          </select>
+          <div class="flex-row">
+            <button class="btn btn-primary" onclick="exportHistoryData()">Export</button>
+            <button class="btn btn-danger" onclick="clearHistoryAll()">Löschen</button>
+          </div>
+        </div>
+        <div style="max-height:50vh; overflow-y:auto;">${listHtml}</div>
+      `);
+    }
+
+    function useHistoryVal(val) {
+      appState.displayValue = val;
+      appState.formulaExpression = val.replace(/\./g, "").replace(",", ".");
+      appState.isTypingNewNumber = true;
+      syncDisplay();
+      closeModal();
+    }
+
+    function exportHistoryData() {
+      if (!calcHistory.length) return;
+      const fmt = document.getElementById("histExportFmt").value;
+      let out = "";
+      if (fmt === "txt") out = calcHistory.map(h => `${h.expression} = ${h.result}`).join("\n");
+      else if (fmt === "csv") out = "Ausdruck;Ergebnis\n" + calcHistory.map(h => `"${h.expression}";"${h.result}"`).join("\n");
+      else if (fmt === "json") out = JSON.stringify(calcHistory, null, 2);
+      else out = "| Ausdruck | Ergebnis |\n| --- | --- |\n" + calcHistory.map(h => `| \`${h.expression}\` | **\`${h.result}\`** |`).join("\n");
+      openModal("Exportierte Daten", `<textarea rows="12" readonly>${out}</textarea><button class="btn btn-primary" onclick="navigator.clipboard?.writeText(this.previousElementSibling.value)">Kopieren</button>`);
+    }
+
+    function clearHistoryAll() {
+      calcHistory = [];
+      saveAppPersistence();
+      openHistoryModal();
+    }
+
+    /* ==========================================================================
+       15. BOOTSTRAP
+       ========================================================================== */
+    (function init() {
+      loadAppPersistence();
+      document.getElementById("btnOrderOfOps").textContent = appState.useOrderOfOps ? "Math (Punkt vor Strich)" : "Tischrechner (Sequentiell)";
+      document.getElementById("btnOrderOfOps").classList.toggle("active", appState.useOrderOfOps);
+      document.getElementById("btnAngleMode").textContent = "Winkel: " + appState.angleMode;
+
+      // Populate CIDR dropdowns
+      const subCidr = document.getElementById("subCidrIn");
+      for (let i = 0; i <= 32; i++) subCidr.innerHTML += `<option value="${i}" ${i===24?"selected":""}>/${i}</option>`;
+      const vlsmCidr = document.getElementById("vlsmCidrIn");
+      for (let i = 1; i <= 30; i++) vlsmCidr.innerHTML += `<option value="${i}" ${i===24?"selected":""}>/${i}</option>`;
+      const ipv6Pref = document.getElementById("ipv6PrefixIn");
+      [32, 48, 52, 56, 60, 64, 80, 96, 112, 128].forEach(p => {
+        ipv6Pref.innerHTML += `<option value="${p}" ${p===48?"selected":""}>/${p}</option>`;
+      });
+
+      onUnitCategoryChange();
+      runSubnetCalc();
+      runVlsmCalc();
+      runIpCheck();
+      renderOverlapCheck();
+      runIpv6Calc();
+      runMacLookup();
+      runTransferCalc();
+      calcVoltageDrop();
+      calcUsv();
+      initResistorDropdowns();
+      calcEvCharging();
+      calcPowerTriangle();
+      calcEfficiency();
+      initPsuUi();
+      renderRj45("T568B");
+      renderPoe();
+      renderRpn();
+      sokoLoad();
+      syncDisplay();
+    })();
   </script>
 </body>
 </html>
