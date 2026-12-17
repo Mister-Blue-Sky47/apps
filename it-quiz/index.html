@@ -14,13 +14,67 @@
       --muted: #526071;
       --accent: #0a84ff;
       --accent-hover: #0070e0;
+      --option-hover-bg: #f0f7ff;
+      --code-bg: #e5e7eb;
+      --shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.12);
       --success: #16a34a;
       --success-bg: #dcfce7;
+      --success-text: #14532d;
       --error: #dc2626;
       --error-bg: #fee2e2;
+      --error-text: #7f1d1d;
       --radius-lg: 16px;
       --radius-md: 12px;
       --radius-pill: 999px;
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b0f17;
+        --surface: #161d29;
+        --surface-soft: #111722;
+        --border: #263144;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #3898ff;
+        --accent-hover: #5aa9ff;
+        --option-hover-bg: #182638;
+        --code-bg: #243044;
+        --shadow-seg: 0 1px 4px rgba(0, 0, 0, 0.5);
+        --success: #22c55e;
+        --success-bg: #0f291a;
+        --success-text: #bbf7d0;
+        --error: #ef4444;
+        --error-bg: #2e1316;
+        --error-text: #fecaca;
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b0f17;
+      --surface: #161d29;
+      --surface-soft: #111722;
+      --border: #263144;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3898ff;
+      --accent-hover: #5aa9ff;
+      --option-hover-bg: #182638;
+      --code-bg: #243044;
+      --shadow-seg: 0 1px 4px rgba(0, 0, 0, 0.5);
+      --success: #22c55e;
+      --success-bg: #0f291a;
+      --success-text: #bbf7d0;
+      --error: #ef4444;
+      --error-bg: #2e1316;
+      --error-text: #fecaca;
+      color-scheme: dark;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
     }
 
     *, *::before, *::after {
@@ -34,6 +88,7 @@
       color: var(--text);
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
 
     .container {
@@ -49,6 +104,13 @@
       gap: 12px;
       margin-bottom: 14px;
       font-size: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .back-link {
@@ -68,6 +130,21 @@
       border-radius: var(--radius-pill);
       font-size: 0.78rem;
       font-weight: 600;
+    }
+
+    .theme-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
     }
 
     h1 {
@@ -131,8 +208,8 @@
     }
 
     .seg-btn.active {
-      background: #ffffff;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      background: var(--bg);
+      box-shadow: var(--shadow-seg);
     }
 
     /* Select Dropdown */
@@ -195,7 +272,7 @@
       position: absolute;
       cursor: pointer;
       inset: 0;
-      background-color: #d1d5db;
+      background-color: #cbd5e1;
       transition: 0.2s;
       border-radius: 999px;
     }
@@ -207,10 +284,10 @@
       width: 24px;
       left: 3px;
       bottom: 3px;
-      background-color: white;
+      background-color: #ffffff;
       transition: 0.2s;
       border-radius: 50%;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     }
 
     input:checked + .slider {
@@ -336,7 +413,7 @@
 
     .option-btn:hover:not(:disabled) {
       border-color: var(--accent);
-      background: #f0f7ff;
+      background: var(--option-hover-bg);
     }
 
     .option-btn:disabled {
@@ -346,13 +423,13 @@
     .option-btn.correct {
       background: var(--success-bg);
       border-color: var(--success);
-      color: #14532d;
+      color: var(--success-text);
     }
 
     .option-btn.wrong {
       background: var(--error-bg);
       border-color: var(--error);
-      color: #7f1d1d;
+      color: var(--error-text);
     }
 
     .check-circle {
@@ -360,7 +437,7 @@
       height: 24px;
       border-radius: 50%;
       background: var(--success);
-      color: #fff;
+      color: #ffffff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -379,7 +456,7 @@
     .ft-answer-box {
       margin-top: 12px;
       padding: 12px 14px;
-      background: #ffffff;
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       font-weight: 600;
@@ -468,7 +545,7 @@
     }
 
     .notice-box code {
-      background: #e5e7eb;
+      background: var(--code-bg);
       padding: 1px 5px;
       border-radius: 4px;
       color: var(--text);
@@ -483,7 +560,10 @@
   <div class="container">
     <div class="topbar">
       <a class="back-link" href="../">← App-Hub</a>
-      <span class="badge-hint">Web-Version • MC &amp; FT</span>
+      <div class="topbar-right">
+        <span class="badge-hint">Web-Version • MC &amp; FT</span>
+        <button id="themeToggleBtn" type="button" class="theme-btn" aria-label="Farbmodus umschalten">Auto</button>
+      </div>
     </div>
 
     <h1>IT-Quiz</h1>
@@ -575,6 +655,9 @@
   </div>
 
   <script>
+    const QUESTION_SOURCES = ["./quiz_fragen_3.json", "./quiz_fragen.json"];
+    const THEME_STORAGE_KEY = "itquiz_theme_mode";
+
     const state = {
       allQuestions: [],
       filteredPool: [],
@@ -588,11 +671,13 @@
       roundLength: 20,
       shuffleAnswers: true,
       currentOptions: [],
-      wrongAnswers: []
+      wrongAnswers: [],
+      themeMode: "auto"
     };
 
     const el = {
       statusNotice: document.getElementById("statusNotice"),
+      themeToggleBtn: document.getElementById("themeToggleBtn"),
       setupView: document.getElementById("setupView"),
       quizView: document.getElementById("quizView"),
       typeSeg: document.getElementById("typeSeg"),
@@ -612,6 +697,33 @@
       nextWrap: document.getElementById("nextWrap"),
       nextBtn: document.getElementById("nextBtn")
     };
+
+    function applyTheme(mode) {
+      const valid = ["auto", "dark", "light"].includes(mode) ? mode : "auto";
+      state.themeMode = valid;
+      const root = document.documentElement;
+      if (valid === "auto") {
+        root.removeAttribute("data-theme");
+        el.themeToggleBtn.textContent = "🌗 Auto";
+      } else if (valid === "dark") {
+        root.setAttribute("data-theme", "dark");
+        el.themeToggleBtn.textContent = "🌙 Dark";
+      } else {
+        root.setAttribute("data-theme", "light");
+        el.themeToggleBtn.textContent = "☀️ Light";
+      }
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, valid);
+      } catch (_) {}
+    }
+
+    function initTheme() {
+      let saved = "auto";
+      try {
+        saved = localStorage.getItem(THEME_STORAGE_KEY) || "auto";
+      } catch (_) {}
+      applyTheme(saved);
+    }
 
     function cleanLabel(val, fallback = "") {
       if (typeof val !== "string") return fallback;
@@ -637,6 +749,15 @@
       return [single];
     }
 
+    function extractOptionSolution(raw) {
+      if (!Array.isArray(raw.optionen)) return "";
+      const correctEntries = raw.optionen
+        .filter((o) => typeof o === "object" && o !== null && Boolean(o.korrekt ?? o.correct))
+        .map((o) => cleanLabel(o.text ?? o.label ?? ""))
+        .filter(Boolean);
+      return correctEntries.join("\n");
+    }
+
     function normalizeQuestion(raw, idx) {
       const question = cleanLabel(
         raw.frage ?? raw.question ?? raw.prompt ?? raw.text ?? ""
@@ -648,7 +769,7 @@
       const explanation = typeof (raw.hinweis ?? raw.erklaerung ?? raw.erklärung ?? raw.explanation ?? raw.hint) === "string"
         ? (raw.hinweis ?? raw.erklaerung ?? raw.erklärung ?? raw.explanation ?? raw.hint).trim()
         : "";
-      const ftSolution = typeof (raw.loesung ?? raw.lösung ?? raw.antwort ?? raw.answer) === "string"
+      const explicitSolution = typeof (raw.loesung ?? raw.lösung ?? raw.antwort ?? raw.answer) === "string"
         ? (raw.loesung ?? raw.lösung ?? raw.antwort ?? raw.answer).trim()
         : "";
 
@@ -667,10 +788,9 @@
         if (typeof raw.richtig === "number") correctIndex = raw.richtig;
         else if (typeof raw.correctIndex === "number") correctIndex = raw.correctIndex;
         else if (typeof raw.correct === "number") correctIndex = raw.correct;
-        else if (typeof raw.loesung === "string" || typeof raw.lösung === "string" || typeof raw.answer === "string") {
-          const target = cleanLabel(raw.loesung ?? raw.lösung ?? raw.answer);
+        else if (explicitSolution) {
           correctIndex = source.findIndex((o) =>
-            (typeof o === "string" ? cleanLabel(o) : cleanLabel(o.text ?? o.label ?? "")) === target
+            (typeof o === "string" ? cleanLabel(o) : cleanLabel(o.text ?? o.label ?? "")) === explicitSolution
           );
         }
 
@@ -689,6 +809,8 @@
       if (rawType.includes("FT") || rawType.includes("FREITEXT") || mcItems.length === 0) {
         type = "FT";
       }
+
+      const ftSolution = explicitSolution || (type === "FT" ? extractOptionSolution(raw) : "");
 
       if (!question) return null;
       return {
@@ -970,17 +1092,21 @@
     }
 
     async function fetchQuestionsJson() {
-      for (const path of ["./quiz_fragen_3.json", "./quiz_fragen.json"]) {
+      const errors = [];
+      for (const path of QUESTION_SOURCES) {
         try {
           const res = await fetch(path, { cache: "no-store" });
-          if (res.ok) {
-            return { data: await res.json(), path };
+          if (!res.ok) {
+            errors.push(`${path} (HTTP ${res.status})`);
+            continue;
           }
-        } catch (_) {
-          // nächsten Pfad probieren
+          const data = await res.json();
+          return { data, path };
+        } catch (err) {
+          errors.push(`${path} (${err.message})`);
         }
       }
-      throw new Error("Weder quiz_fragen_3.json noch quiz_fragen.json konnte geladen werden.");
+      throw new Error(`Geprüfte Quellen: ${errors.join(", ")}`);
     }
 
     async function loadQuestions() {
@@ -991,18 +1117,28 @@
           .map((item, i) => normalizeQuestion(item, i))
           .filter(Boolean);
 
+        el.statusNotice.classList.add("hidden");
         populateCategories();
         populateTags();
         updatePool();
       } catch (err) {
         el.statusNotice.classList.remove("hidden");
         el.statusNotice.innerHTML =
-          `Hinweis: Die Fragen-JSON konnte im Browser nicht automatisch geladen werden (${err.message}). Prüfe, ob die Datei im selben Ordner liegt und über HTTP/HTTPS (z. B. GitHub Pages) aufgerufen wird.`;
+          `Hinweis: Die Fragen-JSON konnte im Browser nicht geladen werden (${escapeHtml(err.message)}). Prüfe, ob die Datei im selben Ordner liegt, gültiges JSON enthält und über HTTP/HTTPS aufgerufen wird.`;
         updatePool();
       }
     }
 
     // Event Listener
+    el.themeToggleBtn.addEventListener("click", () => {
+      const next = state.themeMode === "auto"
+        ? "dark"
+        : state.themeMode === "dark"
+          ? "light"
+          : "auto";
+      applyTheme(next);
+    });
+
     el.typeSeg.addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
@@ -1036,6 +1172,8 @@
 
     el.startBtn.addEventListener("click", startRound);
     el.setupBtn.addEventListener("click", () => {
+      el.explanationBox.textContent = "";
+      el.explanationBox.classList.add("hidden");
       el.quizView.classList.add("hidden");
       el.setupView.classList.remove("hidden");
       updatePool();
@@ -1059,6 +1197,7 @@
       }
     });
 
+    initTheme();
     loadQuestions();
   </script>
 </body>
