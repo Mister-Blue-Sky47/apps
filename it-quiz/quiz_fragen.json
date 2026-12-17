@@ -31019,7 +31019,7 @@
       "Python"
     ]
   },
-  {
+{
     "id": 1236,
     "frage": "Welcher Operator wird in Python für die Potenzierung verwendet?",
     "hinweis": "Der Operator ** wird für die Potenzierung verwendet – z.B. 10 ** 3 ergibt 1000.",
@@ -31033,12 +31033,12 @@
       {
         "id": 5650,
         "text": "*",
-        "korrekt": true
+        "korrekt": false
       },
       {
         "id": 5651,
         "text": "**",
-        "korrekt": false
+        "korrekt": true
       },
       {
         "id": 5652,
@@ -35537,13 +35537,13 @@
     "kategorien": [
       "Programme entwickeln"
     ],
-    "tags": [
-      "Java",
-      "Programmierung"
-    ]
-  },
-  {
-    "id": 1372,
+"tags": [
+        "Java",
+        "Programmierung"
+      ]
+    },
+    {
+      "id": 1372,
     "frage": "Welche Funktion wandelt in Java eine Zahl in einen String um?",
     "hinweis": "String.valueOf() wandelt eine Zahl oder ein Objekt in einen String um.",
     "typ": "MC",
@@ -35551,7 +35551,7 @@
       {
         "id": 6148,
         "text": "String.valueOf()",
-        "korrekt": false
+        "korrekt": true
       },
       {
         "id": 6149,
@@ -35566,7 +35566,7 @@
       {
         "id": 6151,
         "text": "Alle genannten",
-        "korrekt": true
+        "korrekt": false
       }
     ],
     "kategorien": [
@@ -38387,7 +38387,12 @@
     "frage": "Welcher Zugriffsmodifizierer in Java bedeutet \"nur innerhalb der eigenen Klasse sichtbar\"?",
     "hinweis": "private",
     "typ": "FT",
-    "optionen": [],
+    "optionen": [
+      {
+        "text": "private",
+        "korrekt": true
+      }
+    ],
     "kategorien": [
       "Programme entwickeln"
     ],
@@ -38401,7 +38406,12 @@
     "frage": "Welcher Zugriffsmodifizierer in Java bedeutet \"von überall sichtbar\"?",
     "hinweis": "public",
     "typ": "FT",
-    "optionen": [],
+    "optionen": [
+      {
+        "text": "public",
+        "korrekt": true
+      }
+    ],
     "kategorien": [
       "Programme entwickeln"
     ],
@@ -38415,7 +38425,12 @@
     "frage": "Wie lautet der Name der Methode, die beim Erstellen eines Objekts mit new automatisch aufgerufen wird?",
     "hinweis": "Konstruktor",
     "typ": "FT",
-    "optionen": [],
+    "optionen": [
+      {
+        "text": "Konstruktor",
+        "korrekt": true
+      }
+    ],
     "kategorien": [
       "Programme entwickeln"
     ],
@@ -38429,7 +38444,12 @@
     "frage": "Wie lautet der Befehl in Java, um ein Programm sofort zu beenden?",
     "hinweis": "System.exit(0)",
     "typ": "FT",
-    "optionen": [],
+    "optionen": [
+      {
+        "text": "System.exit(0)",
+        "korrekt": true
+      }
+    ],
     "kategorien": [
       "Programme entwickeln"
     ],
@@ -38443,7 +38463,12 @@
     "frage": "Welche Methode der JTextField-Klasse liest den aktuellen Text aus?",
     "hinweis": "getText()",
     "typ": "FT",
-    "optionen": [],
+    "optionen": [
+      {
+        "text": "getText()",
+        "korrekt": true
+      }
+    ],
     "kategorien": [
       "Programme entwickeln"
     ],
@@ -38457,7 +38482,12 @@
     "frage": "Welche Methode der JTextField-Klasse setzt den Text?",
     "hinweis": "setText()",
     "typ": "FT",
-    "optionen": [],
+    "optionen": [
+      {
+        "text": "setText()",
+        "korrekt": true
+      }
+    ],
     "kategorien": [
       "Programme entwickeln"
     ],
@@ -38471,7 +38501,12 @@
     "frage": "Welche Methode der JTextField-Klasse macht das Feld schreibgeschützt?",
     "hinweis": "setEditable(false)",
     "typ": "FT",
-    "optionen": [],
+    "optionen": [
+      {
+        "text": "setEditable(false)",
+        "korrekt": true
+      }
+    ],
     "kategorien": [
       "Programme entwickeln"
     ],
@@ -38485,7 +38520,12 @@
     "frage": "Wie lautet die Klasse in Java für ein Hauptfenster (GUI)?",
     "hinweis": "JFrame",
     "typ": "FT",
-    "optionen": [],
+    "optionen": [
+      {
+        "text": "JFrame",
+        "korrekt": true
+      }
+    ],
     "kategorien": [
       "Programme entwickeln"
     ],
@@ -43114,7 +43154,7 @@
       "WISO"
     ]
   },
-  {
+{
     "id": 1598,
     "frage": "Was versteht man unter der Anlagendeckung II?",
     "hinweis": "Die Anlagendeckung II zeigt, ob langfristige Anlagen durch Eigenkapital und langfristiges Fremdkapital gedeckt sind – berechnet als (Eigenkapital + langfristiges Fremdkapital) / Anlagevermögen × 100.",
@@ -43123,12 +43163,12 @@
       {
         "id": 6986,
         "text": "Die Deckung des Anlagevermögens durch langfristige Mittel",
-        "korrekt": false
+        "korrekt": true
       },
       {
         "id": 6987,
         "text": "Die Finanzierung des Umlaufvermögens",
-        "korrekt": true
+        "korrekt": false
       },
       {
         "id": 6988,
@@ -43184,7 +43224,7 @@
       "WISO"
     ]
   },
-  {
+{
     "id": 1600,
     "frage": "Was versteht man unter der Eigenkapitalquote?",
     "hinweis": "Die Eigenkapitalquote zeigt den Anteil des Eigenkapitals am Gesamtkapital – berechnet als Eigenkapital / Gesamtkapital × 100.",
@@ -43193,12 +43233,12 @@
       {
         "id": 6994,
         "text": "Der Anteil des Eigenkapitals",
-        "korrekt": false
+        "korrekt": true
       },
       {
         "id": 6995,
         "text": "Die Höhe des Eigenkapitals",
-        "korrekt": true
+        "korrekt": false
       },
       {
         "id": 6996,
@@ -43214,13 +43254,13 @@
     "kategorien": [
       "WISO (Wirtschafts- und Sozialkunde)"
     ],
-    "tags": [
-      "Controlling",
-      "WISO"
-    ]
-  },
-  {
-    "id": 1601,
+"tags": [
+        "Controlling",
+        "WISO"
+      ]
+    },
+    {
+      "id": 1601,
     "frage": "Was versteht man unter der Intensität der Personalaufwendungen?",
     "hinweis": "Die Intensität der Personalaufwendungen zeigt den Anteil der Personalkosten an den Gesamtaufwendungen – berechnet als Personalaufwand / Gesamtaufwendungen × 100.",
     "typ": "MC",
@@ -44319,13 +44359,13 @@
     "kategorien": [
       "WISO (Wirtschafts- und Sozialkunde)"
     ],
-    "tags": [
-      "Vertragsrecht",
-      "WISO"
-    ]
-  },
-  {
-    "id": 1642,
+"tags": [
+        "Vertragsrecht",
+        "WISO"
+      ]
+    },
+    {
+      "id": 1642,
     "frage": "Wer ist voll geschäftsfähig?",
     "hinweis": "Voll geschäftsfähig ist jede natürliche Person ab Vollendung des 18. Lebensjahres – sie kann alle Rechtsgeschäfte selbst wirksam vornehmen.",
     "typ": "MC",
@@ -44354,7 +44394,7 @@
     "kategorien": [
       "WISO (Wirtschafts- und Sozialkunde)"
     ],
-    "tags": [
+"tags": [
       "Vertragsrecht",
       "WISO"
     ]
